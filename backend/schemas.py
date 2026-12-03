@@ -144,3 +144,41 @@ class RouteDecision(BaseModel):
     model_tier:     ModelTier  = Field(..., description="Abstract model tier for the route")
     routing_reason: str        = Field(..., description="Human-readable routing rationale")
     routing_method: str        = Field(..., description="'policy' for deterministic routing")
+
+
+# ---------------------------------------------------------------------------
+# API request / response – inference / chat
+# ---------------------------------------------------------------------------
+
+
+class ChatResponse(BaseModel):
+    """
+    Full inference result returned by POST /chat.
+
+    Every field either comes directly from an upstream component or is
+    measured from real execution — nothing is fabricated.
+
+    Fields
+    ------
+    query           The original query string, echoed back for traceability.
+    response        The text produced by the provider.
+    task_type       Task category assigned by the analyzer.
+    complexity      Complexity tier assigned by the analyzer (LOW/MEDIUM/HIGH).
+    selected_route  Execution path chosen by the routing engine.
+    model_tier      Abstract model tier for the chosen route.
+    routing_reason  Human-readable explanation of the routing decision.
+    provider        Identifier of the provider that generated the response.
+    is_mock         True when the response is simulated, not AI-generated.
+    latency_ms      Actual wall-clock time for the full inference call,
+                    measured with time.perf_counter().  Not an estimate.
+    """
+    query:          str        = Field(..., description="Original user query")
+    response:       str        = Field(..., description="Provider response text")
+    task_type:      TaskType   = Field(..., description="Detected task category")
+    complexity:     Complexity = Field(..., description="Complexity tier")
+    selected_route: Route      = Field(..., description="Chosen execution path")
+    model_tier:     ModelTier  = Field(..., description="Abstract model tier")
+    routing_reason: str        = Field(..., description="Routing rationale")
+    provider:       str        = Field(..., description="Provider identifier")
+    is_mock:        bool       = Field(..., description="True if response is simulated")
+    latency_ms:     float      = Field(..., ge=0.0, description="Measured inference latency in milliseconds")

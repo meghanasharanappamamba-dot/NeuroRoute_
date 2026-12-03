@@ -1,10 +1,10 @@
 """
-NeuroRoute – Day 1
-FastAPI application.
+NeuroRoute – FastAPI application.
 
 Phase 1: GET /  GET /health
 Phase 2: POST /analyze  (heuristic query analyzer)
 Phase 3: POST /route    (routing decision engine)
+Phase 4: POST /chat     (mock inference pipeline)
 """
 
 from datetime import datetime, timezone
@@ -12,9 +12,12 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from backend.inference import InferenceService
+from backend.providers.base import ProviderError
+from backend.providers.mock_provider import MockLLMProvider
 from backend.router.analyzer import QueryAnalyzer
 from backend.router.decision_engine import RoutingEngine
-from backend.schemas import AnalyzeRequest, AnalyzeResponse, RouteDecision
+from backend.schemas import AnalyzeRequest, AnalyzeResponse, ChatResponse, RouteDecision
 
 # ---------------------------------------------------------------------------
 # App
@@ -28,9 +31,13 @@ app = FastAPI(
 
 APP_VERSION = app.version
 
-# Shared, stateless instances — safe to reuse across requests
-_analyzer = QueryAnalyzer()
-_engine   = RoutingEngine()
+# Shared, stateless instances — safe to reuse across requests.
+# The InferenceService owns its own analyzer and engine internally, but we
+# also keep top-level instances for the /analyze and /route endpoints.
+_analyzer  = QueryAnalyzer()
+_engine    = RoutingEngine()
+_provider  = MockLLMProvider()
+_inference = InferenceService(provider=_provider)
 
 # ---------------------------------------------------------------------------
 # Health-check models  (kept local – not part of the shared schema contract)
@@ -47,6 +54,7 @@ class ComponentStatus(BaseModel):
     # "ok" = operational   "not_implemented" = stub not yet built
     query_analyzer:    str
     routing_engine:    str
+    inference_service: str
     provider_registry: str
     cost_tracker:      str
 
@@ -80,8 +88,9 @@ def _check_components() -> ComponentStatus:
     - ``"not_implemented"`` — component has not been built yet.
     """
     return ComponentStatus(
-        query_analyzer    = _probe(_analyzer, "query_analyzer"),
-        routing_engine    = _probe(_engine,   "routing_engine"),
+        query_analyzer    = _probe(_analyzer,  "query_analyzer"),
+        routing_engine    = _probe(_engine,    "routing_engine"),
+        inference_service = _probe(_inference, "inference_service"),
         provider_registry = "not_implemented",
         cost_tracker      = "not_implemented",
     )
@@ -115,9 +124,9 @@ def health() -> HealthResponse:
     all_ok = all(v == "ok" for v in components.model_dump().values())
 
     return HealthResponse(
-        status    = "ok" if all_ok else "degraded",
-        version   = APP_VERSION,
-        timestamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        status     = "ok" if all_ok else "degraded",
+        version    = APP_VERSION,
+        timestamp  = datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
         components = components,
     )
 
@@ -141,12 +150,8 @@ def route(request: AnalyzeRequest) -> RouteDecision:
     """
     Analyze a query and return a full routing decision.
 
-    Runs the analyzer then immediately feeds the result into the routing
-    engine.  Returns ``task_type``, ``complexity``, ``selected_route``,
+    Returns ``task_type``, ``complexity``, ``selected_route``,
     ``model_tier``, ``routing_reason``, and ``routing_method``.
-
-    The same ``AnalyzeRequest`` schema is reused — the caller only needs
-    to supply ``{"query": "..."}`` for both ``/analyze`` and ``/route``.
     """
     try:
         analysis = _analyzer.analyze(request.query)
@@ -156,6 +161,29 @@ def route(request: AnalyzeRequest) -> RouteDecision:
     try:
         return _engine.decide(analysis)
     except ValueError as exc:
-        # Raised if the policy table is missing an entry — should not happen
-        # in normal operation but surfaces clearly if the enum is extended.
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/chat", response_model=ChatResponse, summary="Chat – full inference")
+def chat(request: AnalyzeRequest) -> ChatResponse:
+    """
+    Run the full inference pipeline and return a response.
+
+    Internally runs: QueryAnalyzer → RoutingEngine → MockLLMProvider.
+
+    Returns the original ``query``, provider ``response``, routing metadata
+    (``task_type``, ``complexity``, ``selected_route``, ``model_tier``,
+    ``routing_reason``), ``provider`` identifier, ``is_mock`` flag, and
+    the measured ``latency_ms`` for the provider call.
+
+    All mock responses are clearly labelled ``[SIMULATED]`` in the
+    ``response`` field so callers are never misled about the content source.
+    """
+    try:
+        return _inference.run(request.query)
+    except ValueError as exc:
+        # Empty / whitespace query or missing routing policy
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ProviderError as exc:
+        # Provider could not handle this route (e.g. CODE/RAG not yet supported)
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
