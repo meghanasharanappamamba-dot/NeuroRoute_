@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+
+# Environment variables — never commit secrets
+.env
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Test cache
+.pytest_cache/
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
