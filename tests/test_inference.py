@@ -1,5 +1,5 @@
 """
-Tests for Phase 4 – Mock LLM Provider and Inference Pipeline.
+Tests for Phase 4 / 5 – Mock LLM Provider and Inference Pipeline.
 
 Covers:
 - MockLLMProvider: all three routes, [SIMULATED] prefix, is_mock flag,
@@ -10,7 +10,14 @@ Covers:
   provider failure propagates correctly
 - POST /chat API: valid queries for all three routes, response schema,
   invalid inputs (empty / whitespace / missing), provider failure → 502
-- Health endpoint: inference_service now reports "ok"
+- Health endpoint: inference_service now reports "ok (...)"
+
+Test isolation
+--------------
+All API integration tests use a pytest fixture that overrides the FastAPI
+dependency ``get_inference_service`` with a mock-backed InferenceService.
+This ensures the entire test suite runs fully offline regardless of what
+LLM_PROVIDER is set to in the local .env file.
 """
 
 import pytest
@@ -18,7 +25,7 @@ from fastapi.testclient import TestClient
 from unittest.mock import MagicMock
 
 from backend.inference import InferenceService
-from backend.main import app
+from backend.main import app, get_inference_service
 from backend.providers.base import LLMProvider, ProviderError, ProviderResponse
 from backend.providers.mock_provider import MockLLMProvider
 from backend.schemas import (
@@ -28,8 +35,33 @@ from backend.schemas import (
     TaskType,
 )
 
+# Module-level client used only for non-/chat endpoint tests (health, etc.)
+# that do not call the LLM provider.
 client   = TestClient(app)
 provider = MockLLMProvider()
+
+
+# ---------------------------------------------------------------------------
+# Fixture: isolated chat client
+# ---------------------------------------------------------------------------
+
+@pytest.fixture()
+def mock_client():
+    """
+    Return a TestClient whose POST /chat is backed by MockLLMProvider,
+    regardless of the LLM_PROVIDER environment variable or .env file.
+
+    Uses FastAPI dependency_overrides so the override is active for the
+    lifetime of the test and cleaned up automatically afterwards.
+    """
+    mock_service = InferenceService(provider=MockLLMProvider())
+
+    def _override() -> InferenceService:
+        return mock_service
+
+    app.dependency_overrides[get_inference_service] = _override
+    yield TestClient(app)
+    app.dependency_overrides.clear()
 
 
 # ===========================================================================
@@ -250,29 +282,32 @@ class TestInferenceServiceProviderFailure:
 
 
 # ===========================================================================
-# POST /chat – API integration tests
+# POST /chat – API integration tests (mock-isolated)
 # ===========================================================================
 
 
 class TestChatEndpointValidRequests:
+    """All tests use the mock_client fixture — fully offline, always 200."""
 
-    def test_returns_200_for_low_query(self):
-        resp = client.post("/chat", json={"query": "What is RAM?"})
+    def test_returns_200_for_low_query(self, mock_client):
+        resp = mock_client.post("/chat", json={"query": "What is RAM?"})
         assert resp.status_code == 200
 
-    def test_returns_200_for_medium_query(self):
-        resp = client.post("/chat", json={"query": "Explain how neural networks work."})
+    def test_returns_200_for_medium_query(self, mock_client):
+        resp = mock_client.post(
+            "/chat", json={"query": "Explain how neural networks work."}
+        )
         assert resp.status_code == 200
 
-    def test_returns_200_for_high_query(self):
-        resp = client.post(
+    def test_returns_200_for_high_query(self, mock_client):
+        resp = mock_client.post(
             "/chat",
             json={"query": "Compare CNN, RNN and Transformers with mathematical reasoning."},
         )
         assert resp.status_code == 200
 
-    def test_response_has_all_required_fields(self):
-        body = client.post("/chat", json={"query": "What is RAM?"}).json()
+    def test_response_has_all_required_fields(self, mock_client):
+        body = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         for field in (
             "query", "response", "task_type", "complexity",
             "selected_route", "model_tier", "routing_reason",
@@ -280,101 +315,120 @@ class TestChatEndpointValidRequests:
         ):
             assert field in body, f"Missing field: {field}"
 
-    def test_query_echoed_in_response(self):
-        body = client.post("/chat", json={"query": "What is RAM?"}).json()
+    def test_query_echoed_in_response(self, mock_client):
+        body = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert body["query"] == "What is RAM?"
 
-    def test_response_has_simulated_prefix(self):
-        body = client.post("/chat", json={"query": "What is RAM?"}).json()
+    def test_response_has_simulated_prefix(self, mock_client):
+        body = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert body["response"].startswith("[SIMULATED")
 
-    def test_is_mock_is_true(self):
-        body = client.post("/chat", json={"query": "What is RAM?"}).json()
+    def test_is_mock_is_true(self, mock_client):
+        body = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert body["is_mock"] is True
 
-    def test_provider_is_mock(self):
-        body = client.post("/chat", json={"query": "What is RAM?"}).json()
+    def test_provider_is_mock(self, mock_client):
+        body = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert body["provider"] == "mock"
 
-    def test_latency_ms_is_non_negative(self):
-        body = client.post("/chat", json={"query": "What is RAM?"}).json()
+    def test_latency_ms_is_non_negative(self, mock_client):
+        body = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert body["latency_ms"] >= 0.0
 
-    def test_low_query_routes_to_quick(self):
-        body = client.post("/chat", json={"query": "What is TCP?"}).json()
+    def test_low_query_routes_to_quick(self, mock_client):
+        body = mock_client.post("/chat", json={"query": "What is TCP?"}).json()
         assert body["selected_route"] == "quick"
         assert body["model_tier"]     == "lightweight"
 
-    def test_medium_query_routes_to_balanced(self):
-        body = client.post(
+    def test_medium_query_routes_to_balanced(self, mock_client):
+        body = mock_client.post(
             "/chat", json={"query": "Explain how neural networks work."}
         ).json()
         assert body["selected_route"] == "balanced"
         assert body["model_tier"]     == "intermediate"
 
-    def test_high_query_routes_to_reasoning(self):
-        body = client.post(
+    def test_high_query_routes_to_reasoning(self, mock_client):
+        body = mock_client.post(
             "/chat",
             json={"query": "Compare CNN, RNN and Transformers with mathematical reasoning."},
         ).json()
         assert body["selected_route"] == "reasoning"
         assert body["model_tier"]     == "advanced"
 
-    def test_selected_route_is_valid_enum_value(self):
+    def test_selected_route_is_valid_enum_value(self, mock_client):
         valid = {r.value for r in Route}
-        body  = client.post("/chat", json={"query": "What is RAM?"}).json()
+        body  = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert body["selected_route"] in valid
 
-    def test_complexity_is_valid_enum_value(self):
+    def test_complexity_is_valid_enum_value(self, mock_client):
         valid = {c.value for c in Complexity}
-        body  = client.post("/chat", json={"query": "What is RAM?"}).json()
+        body  = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert body["complexity"] in valid
+
+    def test_extended_fields_are_null_for_mock(self, mock_client):
+        """Extended Phase 5 fields must be null (not fabricated) for mock."""
+        body = mock_client.post("/chat", json={"query": "What is RAM?"}).json()
+        assert body["model_id"]            is None
+        assert body["prompt_tokens"]       is None
+        assert body["completion_tokens"]   is None
+        assert body["total_tokens"]        is None
+        assert body["provider_latency_ms"] is None
+        # total_latency_ms is always measured — must be present and non-null
+        assert body["total_latency_ms"] is not None
+        assert body["total_latency_ms"] >= 0.0
 
 
 class TestChatEndpointInvalidInputs:
+    """Invalid input must be rejected before the provider is ever called."""
 
-    def test_empty_query_returns_422(self):
-        resp = client.post("/chat", json={"query": ""})
+    def test_empty_query_returns_422(self, mock_client):
+        resp = mock_client.post("/chat", json={"query": ""})
         assert resp.status_code == 422
 
-    def test_whitespace_query_returns_422(self):
-        resp = client.post("/chat", json={"query": "   "})
+    def test_whitespace_query_returns_422(self, mock_client):
+        resp = mock_client.post("/chat", json={"query": "   "})
         assert resp.status_code == 422
 
-    def test_missing_query_field_returns_422(self):
-        resp = client.post("/chat", json={})
+    def test_missing_query_field_returns_422(self, mock_client):
+        resp = mock_client.post("/chat", json={})
         assert resp.status_code == 422
 
-    def test_null_query_returns_422(self):
-        resp = client.post("/chat", json={"query": None})
+    def test_null_query_returns_422(self, mock_client):
+        resp = mock_client.post("/chat", json={"query": None})
         assert resp.status_code == 422
+
+
+@pytest.fixture()
+def failing_client():
+    """TestClient whose InferenceService raises ProviderError on every call."""
+    failing = MagicMock(spec=LLMProvider)
+    failing.generate.side_effect = ProviderError("simulated provider outage")
+    failing.health_check.return_value = False
+
+    failing_service = InferenceService(provider=failing)
+
+    def _override() -> InferenceService:
+        return failing_service
+
+    app.dependency_overrides[get_inference_service] = _override
+    yield TestClient(app)
+    app.dependency_overrides.clear()
 
 
 class TestChatEndpointProviderFailure:
-    """
-    When the provider raises ProviderError, /chat must return HTTP 502.
-    We patch the app-level _inference instance's provider for this test.
-    """
+    """Provider failures must surface as HTTP 502 with a detail field."""
 
-    def test_provider_error_returns_502(self, monkeypatch):
-        from backend import main as main_module
-
-        def _failing_run(query: str):
-            raise ProviderError("mock provider failure injected by test")
-
-        monkeypatch.setattr(main_module._inference, "run", _failing_run)
-        resp = client.post("/chat", json={"query": "What is RAM?"})
+    def test_provider_error_returns_502(self, failing_client):
+        resp = failing_client.post("/chat", json={"query": "What is RAM?"})
         assert resp.status_code == 502
 
-    def test_502_response_has_detail_field(self, monkeypatch):
-        from backend import main as main_module
-
-        def _failing_run(query: str):
-            raise ProviderError("deliberately broken")
-
-        monkeypatch.setattr(main_module._inference, "run", _failing_run)
-        body = client.post("/chat", json={"query": "What is RAM?"}).json()
+    def test_502_response_has_detail_field(self, failing_client):
+        body = failing_client.post("/chat", json={"query": "What is RAM?"}).json()
         assert "detail" in body
+
+    def test_502_detail_mentions_provider_error(self, failing_client):
+        body = failing_client.post("/chat", json={"query": "What is RAM?"}).json()
+        assert "provider outage" in body["detail"]
 
 
 # ===========================================================================
@@ -386,7 +440,9 @@ class TestHealthWithInferenceService:
 
     def test_inference_service_reports_ok(self):
         body = client.get("/health").json()
-        assert body["components"]["inference_service"] == "ok"
+        # Phase 5: may be "ok (groq)" or "ok (mock)" depending on LLM_PROVIDER
+        val = body["components"]["inference_service"]
+        assert val == "ok" or val.startswith("ok (")
 
     def test_query_analyzer_still_reports_ok(self):
         body = client.get("/health").json()

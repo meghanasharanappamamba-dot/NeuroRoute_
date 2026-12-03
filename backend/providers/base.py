@@ -11,13 +11,14 @@ Design rules
 * ``ProviderResponse`` is a plain data class — it carries the text
   produced by the model, the provider name, and an ``is_mock`` flag so
   callers never have to guess whether the content is simulated.
-* No token counts, costs or quality scores are included here because
-  the mock provider cannot measure them honestly.  Those fields can be
-  added to a subclass of ``ProviderResponse`` when real providers arrive.
+* Phase 5 adds optional extended fields (token usage, model id, latency).
+  All are ``None`` for providers that cannot measure them honestly.
+  Nothing is fabricated.
 """
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Optional
 
 from backend.schemas import Route
 
@@ -27,22 +28,41 @@ class ProviderResponse:
     """
     The result returned by any LLMProvider.
 
-    Attributes
-    ----------
+    Core fields (Phase 4)
+    ---------------------
     text:
-        The model's response text.  For the mock provider this is a
-        pre-scripted, clearly-labelled string.  For real providers it
-        will be the raw completion from the API.
+        The model's response text.
     provider:
-        The identifier string of the provider that produced this response
-        (e.g. ``"mock"``, ``"openai-gpt4o"``, ``"anthropic-claude3"``).
+        Stable identifier of the provider (e.g. ``"mock"``, ``"groq"``).
     is_mock:
-        ``True`` when the response is simulated.  Consumers must surface
-        this flag so users are never misled about the response source.
+        ``True`` when the response is simulated.
+
+    Extended fields (Phase 5 – optional, None when not available)
+    -------------------------------------------------------------
+    model_id:
+        The specific model that produced the response
+        (e.g. ``"openai/gpt-oss-20b"``).  ``None`` for mock.
+    prompt_tokens:
+        Input tokens consumed, as reported by the API.  ``None`` for mock.
+    completion_tokens:
+        Output tokens generated.  ``None`` for mock.
+    total_tokens:
+        Sum of prompt + completion tokens.  ``None`` for mock.
+    provider_latency_ms:
+        Wall-clock time for the provider API call in milliseconds,
+        measured with ``time.perf_counter()``.  ``None`` for mock.
     """
+    # Core
     text:     str
     provider: str
     is_mock:  bool
+
+    # Extended – default None; set by real providers only
+    model_id:            Optional[str]   = field(default=None)
+    prompt_tokens:       Optional[int]   = field(default=None)
+    completion_tokens:   Optional[int]   = field(default=None)
+    total_tokens:        Optional[int]   = field(default=None)
+    provider_latency_ms: Optional[float] = field(default=None)
 
 
 class LLMProvider(ABC):

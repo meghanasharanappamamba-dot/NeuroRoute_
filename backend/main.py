@@ -5,19 +5,24 @@ Phase 1: GET /  GET /health
 Phase 2: POST /analyze  (heuristic query analyzer)
 Phase 3: POST /route    (routing decision engine)
 Phase 4: POST /chat     (mock inference pipeline)
+Phase 5: provider selection via LLM_PROVIDER env var (mock | groq)
 """
 
+import logging
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 
+from backend.config import ConfigurationError, load_settings
 from backend.inference import InferenceService
-from backend.providers.base import ProviderError
+from backend.providers.base import LLMProvider, ProviderError
 from backend.providers.mock_provider import MockLLMProvider
 from backend.router.analyzer import QueryAnalyzer
 from backend.router.decision_engine import RoutingEngine
 from backend.schemas import AnalyzeRequest, AnalyzeResponse, ChatResponse, RouteDecision
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # App
@@ -31,16 +36,67 @@ app = FastAPI(
 
 APP_VERSION = app.version
 
-# Shared, stateless instances — safe to reuse across requests.
-# The InferenceService owns its own analyzer and engine internally, but we
-# also keep top-level instances for the /analyze and /route endpoints.
-_analyzer  = QueryAnalyzer()
-_engine    = RoutingEngine()
-_provider  = MockLLMProvider()
-_inference = InferenceService(provider=_provider)
 
 # ---------------------------------------------------------------------------
-# Health-check models  (kept local – not part of the shared schema contract)
+# Provider factory
+# ---------------------------------------------------------------------------
+
+def _build_provider() -> LLMProvider:
+    """
+    Construct the active LLM provider from configuration.
+
+    Rules
+    -----
+    * ``LLM_PROVIDER=mock`` (or unset) → ``MockLLMProvider``.
+    * ``LLM_PROVIDER=groq``            → ``GroqLLMProvider``.
+    * Any other value                  → ``ConfigurationError`` at startup.
+    * ``LLM_PROVIDER=groq`` without a key → ``ConfigurationError`` from
+      ``load_settings()``; never silently falls back to mock.
+    """
+    settings = load_settings()
+
+    if settings.llm_provider == "mock":
+        logger.info("Provider: mock (no API calls will be made)")
+        return MockLLMProvider()
+
+    if settings.llm_provider == "groq":
+        from backend.providers.groq_provider import GroqLLMProvider
+        logger.info("Provider: groq")
+        return GroqLLMProvider(settings)
+
+    raise ConfigurationError(
+        f"Unknown LLM_PROVIDER value '{settings.llm_provider}'. "
+        "Valid options: 'mock', 'groq'."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Shared instances
+# ---------------------------------------------------------------------------
+
+_analyzer  = QueryAnalyzer()
+_engine    = RoutingEngine()
+_provider  = _build_provider()
+_inference = InferenceService(provider=_provider)
+
+
+# ---------------------------------------------------------------------------
+# Dependency
+# ---------------------------------------------------------------------------
+
+def get_inference_service() -> InferenceService:
+    """
+    FastAPI dependency that returns the active InferenceService.
+
+    Tests override this via ``app.dependency_overrides[get_inference_service]``
+    to inject a mock-backed service without touching module-level state or
+    reading the .env file.
+    """
+    return _inference
+
+
+# ---------------------------------------------------------------------------
+# Health-check models
 # ---------------------------------------------------------------------------
 
 
@@ -51,7 +107,9 @@ class WelcomeResponse(BaseModel):
 
 
 class ComponentStatus(BaseModel):
-    # "ok" = operational   "not_implemented" = stub not yet built
+    # "ok" or "ok (<provider_id>)" = operational
+    # "error"           = component failed health check
+    # "not_implemented" = stub not yet built
     query_analyzer:    str
     routing_engine:    str
     inference_service: str
@@ -81,16 +139,21 @@ def _probe(component, name: str) -> str:
 
 def _check_components() -> ComponentStatus:
     """
-    Probe each subsystem and return its status string.
+    Probe each subsystem.
 
-    - ``"ok"``              — component is live and healthy.
-    - ``"error"``           — component raised or returned False.
-    - ``"not_implemented"`` — component has not been built yet.
+    inference_service reports ``"ok (<provider_id>)"`` when healthy so
+    operators can see which provider is active at a glance.
+    Does NOT make external API calls — GroqLLMProvider.health_check()
+    returns its cached ``_last_healthy`` flag.
     """
+    inference_ok = _probe(_inference, "inference_service")
+    if inference_ok == "ok":
+        inference_ok = f"ok ({_provider.provider_id})"
+
     return ComponentStatus(
-        query_analyzer    = _probe(_analyzer,  "query_analyzer"),
-        routing_engine    = _probe(_engine,    "routing_engine"),
-        inference_service = _probe(_inference, "inference_service"),
+        query_analyzer    = _probe(_analyzer, "query_analyzer"),
+        routing_engine    = _probe(_engine,   "routing_engine"),
+        inference_service = inference_ok,
         provider_registry = "not_implemented",
         cost_tracker      = "not_implemented",
     )
@@ -114,14 +177,16 @@ def root() -> WelcomeResponse:
 @app.get("/health", response_model=HealthResponse, summary="Health check")
 def health() -> HealthResponse:
     """
-    Report service health and the status of each registered subsystem.
+    Report service health and each subsystem's status.
 
-    ``status`` is ``"ok"`` only when every component returns ``"ok"``.
-    Components that have not been implemented yet report ``"not_implemented"``
-    so operators are never misled into thinking an absent subsystem is healthy.
+    ``status`` is ``"ok"`` only when every component value is ``"ok"``
+    or starts with ``"ok ("`` (e.g. ``"ok (groq)"``).
     """
     components = _check_components()
-    all_ok = all(v == "ok" for v in components.model_dump().values())
+    all_ok = all(
+        v == "ok" or v.startswith("ok (")
+        for v in components.model_dump().values()
+    )
 
     return HealthResponse(
         status     = "ok" if all_ok else "degraded",
@@ -133,12 +198,7 @@ def health() -> HealthResponse:
 
 @app.post("/analyze", response_model=AnalyzeResponse, summary="Analyze query")
 def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
-    """
-    Classify an incoming query using the heuristic analyzer.
-
-    Returns ``task_type``, ``complexity``, raw ``features``,
-    ``analysis_method``, and a human-readable ``explanation``.
-    """
+    """Classify a query using the heuristic analyzer."""
     try:
         return _analyzer.analyze(request.query)
     except ValueError as exc:
@@ -147,17 +207,11 @@ def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
 
 @app.post("/route", response_model=RouteDecision, summary="Route query")
 def route(request: AnalyzeRequest) -> RouteDecision:
-    """
-    Analyze a query and return a full routing decision.
-
-    Returns ``task_type``, ``complexity``, ``selected_route``,
-    ``model_tier``, ``routing_reason``, and ``routing_method``.
-    """
+    """Analyze a query and return a routing decision."""
     try:
         analysis = _analyzer.analyze(request.query)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-
     try:
         return _engine.decide(analysis)
     except ValueError as exc:
@@ -165,25 +219,21 @@ def route(request: AnalyzeRequest) -> RouteDecision:
 
 
 @app.post("/chat", response_model=ChatResponse, summary="Chat – full inference")
-def chat(request: AnalyzeRequest) -> ChatResponse:
+def chat(
+    request: AnalyzeRequest,
+    inference: InferenceService = Depends(get_inference_service),
+) -> ChatResponse:
     """
-    Run the full inference pipeline and return a response.
+    Run the full inference pipeline.
 
-    Internally runs: QueryAnalyzer → RoutingEngine → MockLLMProvider.
-
-    Returns the original ``query``, provider ``response``, routing metadata
-    (``task_type``, ``complexity``, ``selected_route``, ``model_tier``,
-    ``routing_reason``), ``provider`` identifier, ``is_mock`` flag, and
-    the measured ``latency_ms`` for the provider call.
-
-    All mock responses are clearly labelled ``[SIMULATED]`` in the
-    ``response`` field so callers are never misled about the content source.
+    Uses the provider selected by ``LLM_PROVIDER``.  When Groq is active,
+    ``model_id``, token counts, and ``provider_latency_ms`` are populated
+    from the actual API response.  When mock is active those fields are
+    ``null``.
     """
     try:
-        return _inference.run(request.query)
+        return inference.run(request.query)
     except ValueError as exc:
-        # Empty / whitespace query or missing routing policy
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except ProviderError as exc:
-        # Provider could not handle this route (e.g. CODE/RAG not yet supported)
         raise HTTPException(status_code=502, detail=str(exc)) from exc

@@ -1,24 +1,27 @@
 """
-Inference Service – NeuroRoute Phase 4.
+Inference Service – NeuroRoute Phase 4 / 5.
 
 Connects the three upstream components into a single pipeline:
 
     QueryAnalyzer → RoutingEngine → LLMProvider
 
-and measures the actual wall-clock time for the provider call with
-``time.perf_counter()``.  No latency figures are fabricated.
+Phase 4: measures provider-call latency with time.perf_counter().
+Phase 5: also measures total pipeline latency and threads the extended
+         ProviderResponse fields (model_id, token usage, provider_latency_ms)
+         through to ChatResponse.
 
 Design rules
 ------------
 * ``InferenceService`` owns one provider instance.  Swapping the provider
-  (e.g. from mock to a real API) requires changing only the constructor
-  call in main.py — nothing else in this file changes.
-* ``ProviderError`` from the provider layer propagates up to main.py,
-  which converts it to HTTP 502.
-* ``ValueError`` from the analyzer or routing engine propagates up to
-  main.py, which converts it to HTTP 400 / 500 respectively.
-* Latency is measured around the provider call only (not around the
-  analyzer or routing engine, which are both in-process and fast).
+  (e.g. from mock to Groq) requires changing only the constructor call in
+  main.py — nothing else here changes.
+* ``latency_ms`` preserves its Phase 4 semantics: the wall-clock time for
+  the provider call only.
+* ``total_latency_ms`` is new in Phase 5: the wall-clock time for the
+  entire pipeline (analysis + routing + provider call).
+* No latency figures are fabricated.  All Optional fields in ChatResponse
+  are populated only from the ProviderResponse — None for mock, real
+  values for Groq.
 """
 
 import time
@@ -37,19 +40,12 @@ class InferenceService:
 
         from backend.providers.mock_provider import MockLLMProvider
 
-        service  = InferenceService(provider=MockLLMProvider())
-        result   = service.run("Explain backpropagation.")
-        # result is a ChatResponse with is_mock=True and a real latency_ms
+        service = InferenceService(provider=MockLLMProvider())
+        result  = service.run("Explain backpropagation.")
+        # result.is_mock is True, latency_ms is measured, extended fields are None
     """
 
     def __init__(self, provider: LLMProvider) -> None:
-        """
-        Parameters
-        ----------
-        provider:
-            Any ``LLMProvider`` implementation.  Pass ``MockLLMProvider()``
-            during development; pass a real provider in production.
-        """
         self._analyzer = QueryAnalyzer()
         self._engine   = RoutingEngine()
         self._provider = provider
@@ -69,56 +65,57 @@ class InferenceService:
         3. Call the provider and measure wall-clock latency.
         4. Assemble and return a ``ChatResponse``.
 
-        Parameters
-        ----------
-        query:
-            The raw user query.  Must be non-empty after stripping
-            whitespace; the analyzer raises ``ValueError`` otherwise.
-
-        Returns
-        -------
-        ChatResponse
-            Contains the provider response plus all metadata from the
-            analyzer and routing engine.  ``latency_ms`` is the measured
-            time for step 3 only, in milliseconds.
+        ``latency_ms``       — provider call only (Phase 4 semantics preserved).
+        ``provider_latency_ms`` — provider's own measurement when available.
+        ``total_latency_ms`` — full pipeline from step 1 through step 3.
 
         Raises
         ------
         ValueError
-            If the query is empty / whitespace-only (from the analyzer),
-            or if no routing policy exists for the detected complexity
-            (from the routing engine).
+            Empty / whitespace query or missing routing policy.
         ProviderError
-            If the provider raises an unrecoverable error (e.g. unsupported
-            route).
+            Unrecoverable provider failure.
         """
+        # Total pipeline timer starts before analysis
+        t_total_start = time.perf_counter()
+
         # Step 1: analyze
         analysis = self._analyzer.analyze(query)
 
         # Step 2: route
         decision = self._engine.decide(analysis)
 
-        # Step 3: generate — time only the provider call
-        t_start = time.perf_counter()
+        # Step 3: generate — also time just the provider call
+        t_provider_start = time.perf_counter()
         provider_response: ProviderResponse = self._provider.generate(
             query, decision.selected_route
         )
-        t_end = time.perf_counter()
+        t_provider_end = time.perf_counter()
 
-        latency_ms = (t_end - t_start) * 1000.0
+        t_total_end = time.perf_counter()
 
-        # Step 4: assemble
+        latency_ms       = round((t_provider_end - t_provider_start) * 1000.0, 3)
+        total_latency_ms = round((t_total_end    - t_total_start)    * 1000.0, 3)
+
+        # Step 4: assemble — pass extended fields through from ProviderResponse
         return ChatResponse(
-            query          = query,
-            response       = provider_response.text,
-            task_type      = decision.task_type,
-            complexity     = decision.complexity,
-            selected_route = decision.selected_route,
-            model_tier     = decision.model_tier,
-            routing_reason = decision.routing_reason,
-            provider       = provider_response.provider,
-            is_mock        = provider_response.is_mock,
-            latency_ms     = round(latency_ms, 3),
+            query               = query,
+            response            = provider_response.text,
+            task_type           = decision.task_type,
+            complexity          = decision.complexity,
+            selected_route      = decision.selected_route,
+            model_tier          = decision.model_tier,
+            routing_reason      = decision.routing_reason,
+            provider            = provider_response.provider,
+            is_mock             = provider_response.is_mock,
+            latency_ms          = latency_ms,
+            # Extended – None for mock, real values for Groq
+            model_id            = provider_response.model_id,
+            prompt_tokens       = provider_response.prompt_tokens,
+            completion_tokens   = provider_response.completion_tokens,
+            total_tokens        = provider_response.total_tokens,
+            provider_latency_ms = provider_response.provider_latency_ms,
+            total_latency_ms    = total_latency_ms,
         )
 
     # ------------------------------------------------------------------
@@ -126,12 +123,7 @@ class InferenceService:
     # ------------------------------------------------------------------
 
     def health_check(self) -> bool:
-        """
-        Return ``True`` if the provider reports itself healthy.
-
-        The analyzer and routing engine are always healthy (pure in-process
-        logic), so only the provider is probed here.
-        """
+        """Return True if the provider reports itself healthy."""
         try:
             return self._provider.health_check()
         except Exception:

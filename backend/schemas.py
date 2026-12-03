@@ -158,8 +158,8 @@ class ChatResponse(BaseModel):
     Every field either comes directly from an upstream component or is
     measured from real execution — nothing is fabricated.
 
-    Fields
-    ------
+    Core fields (Phase 4)
+    ---------------------
     query           The original query string, echoed back for traceability.
     response        The text produced by the provider.
     task_type       Task category assigned by the analyzer.
@@ -169,9 +169,20 @@ class ChatResponse(BaseModel):
     routing_reason  Human-readable explanation of the routing decision.
     provider        Identifier of the provider that generated the response.
     is_mock         True when the response is simulated, not AI-generated.
-    latency_ms      Actual wall-clock time for the full inference call,
+    latency_ms      Actual wall-clock time for the provider call,
                     measured with time.perf_counter().  Not an estimate.
+
+    Extended fields (Phase 5 – optional, null when not available)
+    -------------------------------------------------------------
+    model_id            Specific model that produced the response.
+    prompt_tokens       Input tokens consumed (from API).
+    completion_tokens   Output tokens generated (from API).
+    total_tokens        Sum of prompt + completion tokens (from API).
+    provider_latency_ms Wall-clock time for the provider API call (ms).
+    total_latency_ms    Wall-clock time for the entire pipeline (ms),
+                        including analysis and routing overhead.
     """
+    # Core fields — always present
     query:          str        = Field(..., description="Original user query")
     response:       str        = Field(..., description="Provider response text")
     task_type:      TaskType   = Field(..., description="Detected task category")
@@ -181,4 +192,12 @@ class ChatResponse(BaseModel):
     routing_reason: str        = Field(..., description="Routing rationale")
     provider:       str        = Field(..., description="Provider identifier")
     is_mock:        bool       = Field(..., description="True if response is simulated")
-    latency_ms:     float      = Field(..., ge=0.0, description="Measured inference latency in milliseconds")
+    latency_ms:     float      = Field(..., ge=0.0, description="Measured provider call latency in milliseconds")
+
+    # Extended fields — optional, null for mock provider
+    model_id:            Optional[str]   = Field(default=None, description="Specific model used")
+    prompt_tokens:       Optional[int]   = Field(default=None, description="Input tokens (from API)")
+    completion_tokens:   Optional[int]   = Field(default=None, description="Output tokens (from API)")
+    total_tokens:        Optional[int]   = Field(default=None, description="Total tokens (from API)")
+    provider_latency_ms: Optional[float] = Field(default=None, description="Provider API call latency in ms")
+    total_latency_ms:    Optional[float] = Field(default=None, description="Full pipeline latency in ms")

@@ -69,15 +69,14 @@ class TestHealthEndpoint:
         assert dt.tzinfo is not None
 
     def test_components_all_ok(self):
-        # Phase 2+: implemented components report "ok"; stubs report
-        # "not_implemented". Every value must be one of the two valid states.
+        # Phase 5: implemented components report "ok" or "ok (<provider>)".
+        # Stubs report "not_implemented". Every value must be one of the valid states.
         body = client.get("/health").json()
         valid_states = {"ok", "not_implemented", "error"}
         components = body["components"]
         for name, value in components.items():
-            assert value in valid_states, (
-                f"Component '{name}' has unexpected status '{value}'"
-            )
+            ok = value in valid_states or value.startswith("ok (")
+            assert ok, f"Component '{name}' has unexpected status '{value}'"
 
     def test_components_has_required_keys(self):
         body = client.get("/health").json()
