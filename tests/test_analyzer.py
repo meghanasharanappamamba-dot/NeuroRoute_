@@ -103,7 +103,8 @@ class TestComplexityClassification:
         assert result.complexity == Complexity.LOW
 
     def test_medium_query(self):
-        # ~20 words with one reasoning keyword → MEDIUM
+        # 14 words, EXPLANATION task type, no reasoning keywords.
+        # Length(+1) brings score to 1 → MEDIUM.
         result = analyze(
             "How does a neural network learn from data during the training process?"
         )
@@ -239,9 +240,11 @@ class TestHealthUpdated:
 
     def test_unimplemented_components_not_reported_as_ok(self):
         body = client.get("/health").json()
-        # Routing engine and provider registry are stubs – must NOT say "ok"
-        assert body["components"]["routing_engine"] != "ok"
+        # Phase 3: routing_engine is now live → "ok".
+        # provider_registry and cost_tracker are still stubs → must NOT be "ok".
+        assert body["components"]["routing_engine"]    == "ok"
         assert body["components"]["provider_registry"] != "ok"
+        assert body["components"]["cost_tracker"]      != "ok"
 
     def test_overall_status_is_degraded_while_stubs_remain(self):
         body = client.get("/health").json()
@@ -309,13 +312,13 @@ class TestComplexityRegressions:
         assert result.complexity == Complexity.MEDIUM
 
     def test_basic_explanation_stays_medium(self):
-        """A single-topic explanation without reasoning or math demands stays LOW/MEDIUM.
-        'How does a convolutional neural network process an image?' is 9 words with no
-        reasoning keywords → LOW is the correct classification."""
+        """'How does a convolutional neural network process an image?' is 9 words.
+        It's a short EXPLANATION query → EXPLANATION signal fires (+1) → MEDIUM.
+        This is correct: asking how a CNN processes an image is substantive."""
         result = analyze(
             "How does a convolutional neural network process an image?"
         )
-        assert result.complexity == Complexity.LOW
+        assert result.complexity == Complexity.MEDIUM
 
     # --- Simple factual questions stay LOW ---
 
@@ -359,3 +362,80 @@ class TestComplexityRegressions:
         ]:
             result = analyze(query)
             assert result.complexity.value in result.explanation
+
+
+# ===========================================================================
+# Regression tests – explanation-task complexity fix
+# ===========================================================================
+
+
+class TestExplanationComplexity:
+    """
+    Root cause: _classify_complexity received only QueryFeatures, not task_type.
+    Explanation queries had no complexity signal when short and keyword-free,
+    so they scored 0 → LOW.
+
+    Fix: pass task_type into _classify_complexity; EXPLANATION contributes +1,
+    lifting concise explanation queries to MEDIUM while leaving definitions
+    (FACTUAL) and advanced reasoning (HIGH) unaffected.
+    """
+
+    # --- The originally failing case ---
+
+    def test_explain_neural_networks_is_medium(self):
+        """Regression: 'Explain how neural networks work.' was LOW; must be MEDIUM."""
+        result = analyze("Explain how neural networks work.")
+        assert result.complexity == Complexity.MEDIUM
+
+    # --- Other concise explanation queries must also be MEDIUM ---
+
+    def test_explain_http_is_medium(self):
+        result = analyze("Explain how HTTP works.")
+        assert result.complexity == Complexity.MEDIUM
+
+    def test_describe_recursion_is_medium(self):
+        result = analyze("Describe how recursion works in programming.")
+        assert result.complexity == Complexity.MEDIUM
+
+    def test_explain_transformer_is_medium(self):
+        result = analyze("Explain how a transformer model works.")
+        assert result.complexity == Complexity.MEDIUM
+
+    # --- Simple definitions stay LOW (FACTUAL, not EXPLANATION) ---
+
+    def test_what_is_ram_stays_low(self):
+        """Regression: 'What is RAM?' must stay LOW."""
+        result = analyze("What is RAM?")
+        assert result.complexity == Complexity.LOW
+
+    def test_what_is_tcp_stays_low(self):
+        result = analyze("What is TCP?")
+        assert result.complexity == Complexity.LOW
+
+    def test_who_invented_python_stays_low(self):
+        result = analyze("Who invented Python?")
+        assert result.complexity == Complexity.LOW
+
+    # --- Explanation + reasoning keywords can still reach HIGH ---
+
+    def test_explain_with_reasoning_is_high(self):
+        """An explanation that also demands reasoning/analysis can be HIGH."""
+        result = analyze(
+            "Explain and analyze why transformer models outperform RNNs, "
+            "evaluating the mathematical implications for sequence modeling."
+        )
+        assert result.complexity == Complexity.HIGH
+
+    # --- explanation_task signal is named in the explanation field ---
+
+    def test_explanation_signal_in_output(self):
+        result = analyze("Explain how neural networks work.")
+        assert "explanation" in result.explanation.lower()
+
+    # --- Previously passing HIGH cases are unaffected ---
+
+    def test_compare_with_math_reasoning_still_high(self):
+        result = analyze(
+            "Compare CNN, RNN and Transformers with mathematical reasoning."
+        )
+        assert result.complexity == Complexity.HIGH

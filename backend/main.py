@@ -4,15 +4,17 @@ FastAPI application.
 
 Phase 1: GET /  GET /health
 Phase 2: POST /analyze  (heuristic query analyzer)
+Phase 3: POST /route    (routing decision engine)
 """
 
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 
 from backend.router.analyzer import QueryAnalyzer
-from backend.schemas import AnalyzeRequest, AnalyzeResponse
+from backend.router.decision_engine import RoutingEngine
+from backend.schemas import AnalyzeRequest, AnalyzeResponse, RouteDecision
 
 # ---------------------------------------------------------------------------
 # App
@@ -26,8 +28,9 @@ app = FastAPI(
 
 APP_VERSION = app.version
 
-# Single shared analyzer instance (stateless, safe to reuse)
+# Shared, stateless instances — safe to reuse across requests
 _analyzer = QueryAnalyzer()
+_engine   = RoutingEngine()
 
 # ---------------------------------------------------------------------------
 # Health-check models  (kept local – not part of the shared schema contract)
@@ -42,10 +45,10 @@ class WelcomeResponse(BaseModel):
 
 class ComponentStatus(BaseModel):
     # "ok" = operational   "not_implemented" = stub not yet built
-    query_analyzer:   str
-    routing_engine:   str
+    query_analyzer:    str
+    routing_engine:    str
     provider_registry: str
-    cost_tracker:     str
+    cost_tracker:      str
 
 
 class HealthResponse(BaseModel):
@@ -59,27 +62,28 @@ class HealthResponse(BaseModel):
 # Health helpers
 # ---------------------------------------------------------------------------
 
+
+def _probe(component, name: str) -> str:
+    """Call ``component.health_check()`` and return ``"ok"`` or ``"error"``."""
+    try:
+        return "ok" if component.health_check() else "error"
+    except Exception:
+        return "error"
+
+
 def _check_components() -> ComponentStatus:
     """
     Probe each subsystem and return its status string.
 
-    Rules:
-    - Call the component's own health_check() if it exists.
-    - Return "not_implemented" for components that are plain stubs.
-    - Return "error" if a live component raises during its probe.
+    - ``"ok"``              — component is live and healthy.
+    - ``"error"``           — component raised or returned False.
+    - ``"not_implemented"`` — component has not been built yet.
     """
-    # query_analyzer – real implementation exists since Phase 2
-    try:
-        qa_status = "ok" if _analyzer.health_check() else "error"
-    except Exception:
-        qa_status = "error"
-
-    # Remaining components are stubs – honestly report them as such
     return ComponentStatus(
-        query_analyzer=qa_status,
-        routing_engine="not_implemented",
-        provider_registry="not_implemented",
-        cost_tracker="not_implemented",
+        query_analyzer    = _probe(_analyzer, "query_analyzer"),
+        routing_engine    = _probe(_engine,   "routing_engine"),
+        provider_registry = "not_implemented",
+        cost_tracker      = "not_implemented",
     )
 
 
@@ -108,17 +112,13 @@ def health() -> HealthResponse:
     so operators are never misled into thinking an absent subsystem is healthy.
     """
     components = _check_components()
-
-    all_ok = all(
-        v == "ok"
-        for v in components.model_dump().values()
-    )
+    all_ok = all(v == "ok" for v in components.model_dump().values())
 
     return HealthResponse(
-        status="ok" if all_ok else "degraded",
-        version=APP_VERSION,
-        timestamp=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-        components=components,
+        status    = "ok" if all_ok else "degraded",
+        version   = APP_VERSION,
+        timestamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        components = components,
     )
 
 
@@ -127,15 +127,35 @@ def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
     """
     Classify an incoming query using the heuristic analyzer.
 
-    Returns the detected ``task_type``, ``complexity`` tier, raw ``features``,
-    ``analysis_method`` (always ``"heuristic"`` until an ML model is wired in),
-    and a human-readable ``explanation`` of the classification decision.
-
-    Raises HTTP 400 for empty or whitespace-only queries (caught by Pydantic
-    validation before this handler is reached).
+    Returns ``task_type``, ``complexity``, raw ``features``,
+    ``analysis_method``, and a human-readable ``explanation``.
     """
     try:
         return _analyzer.analyze(request.query)
     except ValueError as exc:
-        # Should only happen if the validator is somehow bypassed
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/route", response_model=RouteDecision, summary="Route query")
+def route(request: AnalyzeRequest) -> RouteDecision:
+    """
+    Analyze a query and return a full routing decision.
+
+    Runs the analyzer then immediately feeds the result into the routing
+    engine.  Returns ``task_type``, ``complexity``, ``selected_route``,
+    ``model_tier``, ``routing_reason``, and ``routing_method``.
+
+    The same ``AnalyzeRequest`` schema is reused — the caller only needs
+    to supply ``{"query": "..."}`` for both ``/analyze`` and ``/route``.
+    """
+    try:
+        analysis = _analyzer.analyze(request.query)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    try:
+        return _engine.decide(analysis)
+    except ValueError as exc:
+        # Raised if the policy table is missing an entry — should not happen
+        # in normal operation but surfaces clearly if the enum is extended.
+        raise HTTPException(status_code=500, detail=str(exc)) from exc

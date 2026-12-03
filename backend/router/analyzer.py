@@ -121,7 +121,7 @@ class QueryAnalyzer:
 
         features    = self._extract_features(query)
         task_type   = self._detect_task_type(query, features)
-        complexity, signals = self._classify_complexity(features)
+        complexity, signals = self._classify_complexity(features, task_type)
         explanation = self._build_explanation(task_type, complexity, features, signals)
 
         return AnalyzeResponse(
@@ -240,7 +240,10 @@ class QueryAnalyzer:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _classify_complexity(features: QueryFeatures) -> tuple[Complexity, list[str]]:
+    def _classify_complexity(
+        features: QueryFeatures,
+        task_type: TaskType,
+    ) -> tuple[Complexity, list[str]]:
         """
         Score-based complexity classification.
 
@@ -253,6 +256,10 @@ class QueryAnalyzer:
             ≥ _HIGH_WORD_MIN words          → +2
             ≥ _LOW_WORD_MAX  words          → +1
             < _LOW_WORD_MAX  words          → +0
+
+        Task-type signal:
+            task_type == EXPLANATION        → +1
+            (explanation queries require substantive coverage even when short)
 
         Reasoning-keyword signal:
             ≥ _HIGH_REASON_MIN keywords     → +2
@@ -287,6 +294,15 @@ class QueryAnalyzer:
             signals.append(f"medium-length query ({features.word_count} words ≥ {_LOW_WORD_MAX})")
         else:
             signals.append(f"short query ({features.word_count} words < {_LOW_WORD_MAX})")
+
+        # --- Explanation task ---
+        # An explanation query requires substantive coverage even when concise.
+        # Only add this signal when the query is SHORT (below the length threshold);
+        # a longer explanation query already earns +1 from the length signal and
+        # does not need a second boost here.
+        if task_type == TaskType.EXPLANATION and features.word_count < _LOW_WORD_MAX:
+            score += 1
+            signals.append("short explanation task (requires substantive response despite brevity)")
 
         # --- Reasoning keywords ---
         if features.reasoning_keywords >= _HIGH_REASON_MIN:
