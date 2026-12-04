@@ -215,7 +215,9 @@ class TestAnalyzeEndpoint:
 
     def test_analysis_method_in_response(self):
         body = client.post("/analyze", json={"query": "What is a compiler?"}).json()
-        assert body["analysis_method"] == "heuristic"
+        # Phase 7C: analysis_method is "hybrid" when the ML classifier is wired
+        # (startup default), or "heuristic" in pure-heuristic mode.
+        assert body["analysis_method"] in ("heuristic", "hybrid", "ml_classifier")
 
     def test_complexity_is_valid_tier(self):
         body = client.post("/analyze", json={"query": "What is a compiler?"}).json()

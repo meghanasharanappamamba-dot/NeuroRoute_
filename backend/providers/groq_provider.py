@@ -50,13 +50,32 @@ logger = logging.getLogger(__name__)
 # Route → model-id mapping and per-route limits
 # ---------------------------------------------------------------------------
 
-# Configurable completion token limits per route.
-# These bound response length without fabricating any content.
+# Configurable completion token limits per route (Phase 6.1).
+# Raised for BALANCED / REASONING so complex mathematical derivations and
+# structured answers are not cut off mid-sentence.
 _MAX_TOKENS: dict[Route, int] = {
     Route.QUICK:     512,
-    Route.BALANCED:  1024,
-    Route.REASONING: 2048,
+    Route.BALANCED:  1536,
+    Route.REASONING: 4096,
 }
+
+# Concise system prompt steering models toward well-formatted output.
+# Keeps LaTeX inside $...$ / $$...$$ (which Streamlit renders natively),
+# keeps derivations out of tables (which otherwise overflow), and asks for
+# complete, structured answers rather than padded length.
+_SYSTEM_PROMPT = (
+    "You are a helpful assistant. Follow these formatting rules exactly:\n"
+    "1. Use clean Markdown for structure (headings, lists, bold).\n"
+    "2. Write inline mathematics as $x^2 + y^2$ and display equations on "
+    "their own lines as $$E = mc^2$$. Never use \\( \\) or \\[ \\].\n"
+    "3. Place complex mathematical derivations outside tables, as regular "
+    "text or display equations. Keep tables narrow: at most 4 columns and "
+    "short cell text.\n"
+    "4. Use fenced code blocks (```python ... ```) for any programming "
+    "example, with the language tag.\n"
+    "5. Prefer complete, structured answers over unnecessarily lengthy "
+    "responses. Finish every sentence and section you start."
+)
 
 # Hard cap on response text length stored in ProviderResponse.
 # If the API returns more characters we truncate and append a note.
@@ -157,8 +176,11 @@ class GroqLLMProvider(LLMProvider):
         t_start = time.perf_counter()
         try:
             completion = self._client.chat.completions.create(
-                model      = model_id,
-                messages   = [{"role": "user", "content": query}],
+                model = model_id,
+                messages = [
+                    {"role": "system", "content": _SYSTEM_PROMPT},
+                    {"role": "user",   "content": query},
+                ],
                 max_tokens = _MAX_TOKENS[route],
             )
             self._last_healthy = True
@@ -210,6 +232,14 @@ class GroqLLMProvider(LLMProvider):
         else:
             response_text = raw_text
 
+        # Extract the provider's finish reason (None-safe).
+        # "length" means the completion hit its token limit and was cut off;
+        # "stop" means the model finished naturally.
+        finish_reason: Optional[str] = getattr(
+            completion.choices[0], "finish_reason", None
+        )
+        is_truncated = finish_reason == "length" or len(raw_text) > _RESPONSE_CHAR_LIMIT
+
         # Extract token usage — None if the API didn't return it
         usage = completion.usage
         prompt_tokens:     Optional[int] = getattr(usage, "prompt_tokens",     None)
@@ -225,6 +255,8 @@ class GroqLLMProvider(LLMProvider):
             completion_tokens   = completion_tokens,
             total_tokens        = total_tokens,
             provider_latency_ms = provider_latency_ms,
+            finish_reason       = finish_reason,
+            is_truncated        = is_truncated,
         )
 
     def health_check(self) -> bool:

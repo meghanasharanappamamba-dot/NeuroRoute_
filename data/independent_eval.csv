@@ -1,0 +1,61 @@
+query,complexity,task_type
+At what temperature should I store red wine after opening the bottle?,LOW,factual
+Which vitamin do humans primarily obtain from sunlight exposure?,LOW,factual
+Name the composer of the opera The Magic Flute.,LOW,factual
+How many players are on the court per team in standard basketball?,LOW,factual
+What does the abbreviation IMF stand for in international finance?,LOW,factual
+Which sea separates Europe and Africa at its narrowest western point?,LOW,factual
+Could you remind me how many strings a standard violin has?,LOW,factual
+I would like a quick reminder of what a prime number is in one sentence.,LOW,factual
+Which country operates the Shinkansen rail network?,LOW,factual
+What colour tube top is used for routine blood collection in most labs?,LOW,factual
+Tell me the SI unit used to measure electrical resistance.,LOW,factual
+When did the Euro replace national currencies in France?,LOW,factual
+Is a dolphin classified as a fish or a mammal?,LOW,general
+What is the standard boiling temperature of ethanol at sea level?,LOW,factual
+How deep is the deepest known point of the oceans in kilometres?,LOW,factual
+Which planet takes about 88 days to orbit the sun?,LOW,factual
+Give me the name of the largest gland in the human body.,LOW,factual
+What kind of energy conversion happens inside a solar panel in a phrase?,LOW,explanation
+How many time zones does mainland China officially use?,LOW,factual
+Which spice is derived from the Crocus flower?,LOW,factual
+How does an aircraft wing generate lift in a way a curious teenager could follow?,MEDIUM,explanation
+Explain why bread dough rises and what happens if you overproof it.,MEDIUM,explanation
+I need to understand the difference between a trial court and an appellate court with an example.,MEDIUM,explanation
+Describe how antibiotics differ from antivirals in their mechanism of action.,MEDIUM,explanation
+Summarize the main phases of a civil lawsuit from filing to verdict.,MEDIUM,summarization
+Explain how a mutual fund differs from buying individual stocks and note one advantage of each.,MEDIUM,reasoning
+Walk me through what happens inside a sourdough starter over the first five days.,MEDIUM,explanation
+Why do bridges develop gaps called expansion joints? Explain the physics at a lay level.,MEDIUM,explanation
+Describe how a city water treatment plant makes lake water drinkable stage by stage.,MEDIUM,explanation
+Compare the Mediterranean and DASH diets in terms of their core recommendations and typical use cases.,MEDIUM,reasoning
+Explain how compounding interest works on a credit card balance over twelve months.,MEDIUM,explanation
+Outline the steps a small business follows to register a trademark including what can be rejected.,MEDIUM,explanation
+How does a refrigerator compressor cycle work? Cover the pressure and phase changes.,MEDIUM,explanation
+Describe the role of an orchestra conductor during a live performance.,MEDIUM,explanation
+Write a Python function that converts a temperature between Celsius and Fahrenheit and raises an error on unknown units.,MEDIUM,coding
+Explain how a traffic light adaptive control system reduces congestion at intersections.,MEDIUM,explanation
+Give me a structured overview of how an insurance claim is processed after a car accident.,MEDIUM,summarization
+How does fermentation create the sour taste in yoghurt? Explain the bacterial role.,MEDIUM,explanation
+Compare radiator-based central heating versus underfloor heating for a home renovation.,MEDIUM,reasoning
+Explain the mechanism by which vaccines produce immunity mentioning memory B cells.,MEDIUM,explanation
+Explain how the immune system distinguishes self from non-self covering the major histocompatibility complex in detail.,HIGH,reasoning
+Derive the Black-Scholes partial differential equation from a delta-hedged portfolio argument stating every assumption explicitly.,HIGH,mathematics
+Design a distributed consensus protocol for a network where at most a third of nodes can be malicious and prove its safety under asynchronous delays.,HIGH,reasoning
+Analyse the stability of a three-species Lotka-Volterra food chain deriving the fixed points and the Jacobian at each.,HIGH,mathematics
+Construct a rigorous argument on whether a carbon tax or cap-and-trade better suits an economy with rapid industrial growth and weak enforcement institutions and border-tax adjustments.,HIGH,reasoning
+Prove that the Halting problem is undecidable via a diagonalisation argument then explain why Rice theorem generalises the result.,HIGH,mathematics
+Implement a garbage-collected memory allocator in Rust demonstrating generational hypotheses with benchmarks supporting the design decisions.,HIGH,coding
+Critically evaluate adversarial training in medical imaging under patient privacy and label noise and regulatory validation identifying where the constraints conflict.,HIGH,reasoning
+Derive the maximum likelihood estimator for a Poisson process observed over an interval including the Fisher information and the Cramer-Rao bound.,HIGH,mathematics
+Build a type-safe SQL query builder in TypeScript supporting joins and subqueries and window functions with static guarantees against column ambiguities and a test suite with deliberately invalid queries.,HIGH,coding
+Determine with proof the computational complexity of deciding whether two regular expressions describe the same language and discuss implications for pattern engines.,HIGH,reasoning
+Analyse how a central bank should sequence interest rate decisions against fiscal expansion with an overheating labour market and a fragile banking sector and external foreign-currency debt.,HIGH,reasoning
+Prove the compactness theorem for first-order logic via ultraproducts and explain which step fails in second-order logic.,HIGH,mathematics
+Design and justify an experiment to test whether a large language model exhibits theory-of-mind addressing confounds and controls and prompt-sensitivity replication risks.,HIGH,reasoning
+Derive the Karush-Kuhn-Tucker conditions for a constrained convex program and explain how each failure characterises infeasible or non-optimal points.,HIGH,mathematics
+Construct a fault-tolerant state machine replication scheme for a trading system where correctness under partitions and audit requirements and sub-millisecond latency must all hold.,HIGH,reasoning
+Implement a numerical solver for the Navier-Stokes equations in a staggered grid verifying convergence against a known analytic solution and documenting stability constraints.,HIGH,coding
+Evaluate whether fusion power can plausibly meet a 2050 decarbonisation target given tritium supply and reactor economics and regulatory timelines deriving the binding constraint.,HIGH,reasoning
+Prove the prime number theorem key estimate using the connection between the zeta function zero-free region and the error term in the counting function.,HIGH,mathematics
+Derive the Neyman-Pearson lemma and use it to construct the most powerful test for a simple hypothesis pair at a given significance level.,HIGH,mathematics

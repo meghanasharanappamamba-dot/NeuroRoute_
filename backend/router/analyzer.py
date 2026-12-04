@@ -1,24 +1,27 @@
 """
-Heuristic Query Analyzer – NeuroRoute Day 1, Phase 2.
+Heuristic Query Analyzer – NeuroRoute Phase 2 / 7C.
 
 Classifies an incoming query into a task type (factual, explanation,
 summarization, coding, mathematics, reasoning, general) and a complexity
-tier (LOW / MEDIUM / HIGH) using transparent, rule-based logic.
+tier (LOW / MEDIUM / HIGH).
+
+Phase 2: pure rule-based scoring.
+Phase 7C: accepts an optional HybridComplexityClassifier that overrides
+the complexity tier while keeping task-type detection heuristic.  When
+no classifier is supplied the analyzer behaves exactly as before.
 
 Design contract
 ---------------
-* The public interface is ``QueryAnalyzer.analyze(query: str) -> AnalyzeResponse``.
-* The analyzer is intentionally stateless and free of I/O so it can be
-  unit-tested without any infrastructure.
-* When a trained ML model is ready, replace this module with one that
-  exposes the same ``QueryAnalyzer.analyze`` signature; nothing else needs
-  to change.
-* No confidence probabilities are fabricated.  ``analysis_method`` is
-  always set to ``"heuristic"`` so callers know the classification is
-  rule-based, not probabilistic.
+* Public interface: ``QueryAnalyzer.analyze(query: str) -> AnalyzeResponse``.
+* Task-type detection always uses the heuristic rules (no ML model covers it).
+* Complexity classification uses whatever classifier is injected; defaults
+  to the pure heuristic path for backward compatibility.
+* analysis_method reflects the actual method used ("heuristic",
+  "hybrid", "ml", or "hybrid_fallback").
 """
 
 import re
+from typing import Optional
 
 from backend.schemas import (
     AnalyzeResponse,
@@ -95,13 +98,34 @@ _HIGH_MATH_MIN   = 2    # ≥ 2 math indicators → push toward HIGH
 
 class QueryAnalyzer:
     """
-    Stateless heuristic analyzer.
+    Query analyzer with optional hybrid complexity classifier.
 
-    Usage::
+    Usage (Phase 2 / backward-compatible)::
 
         analyzer = QueryAnalyzer()
         result   = analyzer.analyze("Explain the difference between TCP and UDP")
+
+    Usage (Phase 7C / with hybrid classifier)::
+
+        from backend.ml.hybrid import HybridComplexityClassifier
+        clf      = HybridComplexityClassifier(mode="hybrid").load_ml()
+        analyzer = QueryAnalyzer(classifier=clf)
+        result   = analyzer.analyze("Prove the spectral theorem.")
+        # result.classifier_mode == "hybrid"
+        # result.ml_probability  == 0.72  (uncalibrated decision score)
     """
+
+    def __init__(self, classifier=None) -> None:
+        """
+        Parameters
+        ----------
+        classifier:
+            Optional ``HybridComplexityClassifier``.  When provided its
+            ``classify()`` output overrides the heuristic complexity tier
+            and populates the Phase 7C fields in ``AnalyzeResponse``.
+            When None the analyzer behaves identically to Phase 2.
+        """
+        self._classifier = classifier  # may be None
 
     # ------------------------------------------------------------------
     # Public API
@@ -119,22 +143,60 @@ class QueryAnalyzer:
         if not query or not query.strip():
             raise ValueError("Query must not be empty or whitespace-only")
 
-        features    = self._extract_features(query)
-        task_type   = self._detect_task_type(query, features)
-        complexity, signals = self._classify_complexity(features, task_type)
-        explanation = self._build_explanation(task_type, complexity, features, signals)
+        features  = self._extract_features(query)
+        task_type = self._detect_task_type(query, features)
 
-        return AnalyzeResponse(
-            task_type=task_type,
-            complexity=complexity,
-            features=features,
-            analysis_method="heuristic",
-            explanation=explanation,
-        )
+        # --- Complexity: hybrid classifier or pure heuristic ---
+        if self._classifier is not None:
+            clf_result = self._classifier.classify(query)
+            complexity = clf_result.complexity
+
+            # Build a heuristic explanation using the winning complexity
+            # (keeps the explanation field always populated).
+            _, signals = self._classify_complexity(features, task_type)
+            explanation = self._build_explanation(task_type, complexity, features, signals)
+
+            # Determine analysis_method label
+            source = clf_result.classification_source
+            if source in ("heuristic", "heuristic_fallback"):
+                analysis_method = "heuristic"
+            elif source == "ml":
+                analysis_method = "ml_classifier"
+            else:
+                analysis_method = clf_result.classifier_mode  # "hybrid"
+
+            return AnalyzeResponse(
+                task_type        = task_type,
+                complexity       = complexity,
+                features         = features,
+                analysis_method  = analysis_method,
+                explanation      = explanation,
+                # Phase 7C fields
+                classifier_mode           = clf_result.classifier_mode,
+                classification_source     = clf_result.classification_source,
+                heuristic_complexity      = clf_result.heuristic_complexity,
+                ml_complexity             = clf_result.ml_complexity,
+                ml_probability            = clf_result.ml_probability,
+                ml_probabilities          = clf_result.ml_probabilities,
+                classification_latency_ms = clf_result.classification_latency_ms,
+                classification_reason     = clf_result.classification_reason,
+                ml_available              = clf_result.ml_available,
+            )
+        else:
+            # Pure heuristic path (Phase 2 behavior — unchanged)
+            complexity, signals = self._classify_complexity(features, task_type)
+            explanation = self._build_explanation(task_type, complexity, features, signals)
+            return AnalyzeResponse(
+                task_type       = task_type,
+                complexity      = complexity,
+                features        = features,
+                analysis_method = "heuristic",
+                explanation     = explanation,
+            )
 
     @staticmethod
     def health_check() -> bool:
-        """Return True; the analyzer has no external dependencies to probe."""
+        """Return True; the heuristic analyzer has no external dependencies."""
         return True
 
     # ------------------------------------------------------------------

@@ -1,0 +1,601 @@
+query,complexity,task_type
+Calculate 15% of 240.,LOW,mathematics
+Write a Python function that validates an email address using a regular expression.,MEDIUM,coding
+"Derive the quadratic formula by completing the square, showing every algebraic step and stating where each identity is used.",HIGH,mathematics
+What is the square root of 169?,LOW,mathematics
+Implement a JavaScript debounce function for a search input.,MEDIUM,coding
+"Prove that the square root of two is irrational using proof by contradiction, and explain why the same argument fails for perfect squares.",HIGH,mathematics
+Convert 72 degrees Fahrenheit to Celsius.,LOW,mathematics
+Show me a TypeScript interface for a user profile with optional fields.,MEDIUM,coding
+"Derive the closed-form expression for the sum of the first n natural numbers, then verify it by induction.",HIGH,mathematics
+How many minutes are in a day and a half?,LOW,mathematics
+Write a SQL query that joins two tables and aggregates monthly sales.,MEDIUM,coding
+"Starting from the definition of a derivative, derive the product rule and the quotient rule, and reconcile the two derivations.",HIGH,mathematics
+What is 7 plus 5 times 3?,LOW,mathematics
+Create a Python class representing a bank account with deposit and withdraw methods.,MEDIUM,coding
+"Derive the entropy formula for a discrete probability distribution and explain, term by term, why each component appears.",HIGH,mathematics
+Round 3.14159 to two decimal places.,LOW,mathematics
+Write a function in Go that reads a file line by line and counts words.,MEDIUM,coding
+"Prove that the harmonic series diverges, then prove that the alternating harmonic series converges, and explain the apparent paradox.",HIGH,mathematics
+Convert 5 kilometers to miles.,LOW,mathematics
+Implement binary search in Java with comments explaining each step.,MEDIUM,coding
+"Derive the Black-Scholes equation's key assumptions and walk through the intuition of each, stating where the model breaks down.",HIGH,mathematics
+What is a 20% tip on a $45 meal?,LOW,mathematics
+Write a bash script that backs up a directory with a timestamped filename.,MEDIUM,coding
+"Prove by induction that the number of subsets of an n-element set is 2 to the power n, and explain the combinatorial meaning of each step.",HIGH,mathematics
+How many bytes are in 2 kilobytes?,LOW,mathematics
+Refactor this idea: a function that fetches data with retry logic in Python.,MEDIUM,coding
+"Derive the time complexity of merge sort using the recurrence relation, and justify the master-theorem case that applies.",HIGH,mathematics
+Simplify the fraction 18 over 24.,LOW,mathematics
+Write a Rust function that reverses a vector in place.,MEDIUM,coding
+"Prove that a strictly increasing bounded sequence converges, and give an example of a bounded sequence that does not.",HIGH,mathematics
+What is 144 divided by 12?,LOW,mathematics
+Create a React component that toggles dark mode with a button.,MEDIUM,coding
+"Derive the normal equation solution for linear regression from the least-squares objective, stating every matrix calculus rule you use.",HIGH,mathematics
+Add 3/4 and 1/2 and give the result as a decimal.,LOW,mathematics
+Write a Python decorator that measures function execution time.,MEDIUM,coding
+"Prove the Cauchy-Schwarz inequality and give two distinct interpretations: one geometric, one probabilistic.",HIGH,mathematics
+Convert the binary number 1011 to decimal.,LOW,mathematics
+Implement a linked list in C with insert and delete operations.,MEDIUM,coding
+"Derive the eigenvectors of a 2x2 rotation matrix, discuss the complex case, and explain the geometric consequence.",HIGH,mathematics
+What is 8 factorial?,LOW,mathematics
+Write a CSS grid layout for a three-column responsive page.,MEDIUM,coding
+"Starting from Bayes' theorem, derive the posterior update for a sequence of independent observations, and show the conjugacy for a Beta prior.",HIGH,mathematics
+How many days are in a leap year?,LOW,mathematics
+Create a Python unit test for a shopping cart total calculation.,MEDIUM,coding
+"Prove that the set of prime numbers is infinite, then explain the difference between Euclid's argument and modern analytic approaches.",HIGH,mathematics
+What is 30% of 90?,LOW,mathematics
+Write a function to parse ISO dates in Kotlin and handle invalid input.,MEDIUM,coding
+"Derive the expected value and variance of a binomial random variable from first principles, not by citing known results.",HIGH,mathematics
+Multiply 17 by 6.,LOW,mathematics
+Show how to use a Python context manager to open and close a database connection.,MEDIUM,coding
+"Prove that any finite group of prime order is cyclic, and explain where the proof would break for composite order.",HIGH,mathematics
+Convert 2.5 hours to minutes.,LOW,mathematics
+Implement a rate limiter in TypeScript using a token bucket.,MEDIUM,coding
+Derive the Laplace transform of an exponentially decaying function and verify the result against the definition integral.,HIGH,mathematics
+What is the perimeter of a square with 5 cm sides?,LOW,mathematics
+Write a Django model with a many-to-many relationship and a migration example.,MEDIUM,coding
+"Prove the uncountability of the real numbers via Cantor's diagonal argument, then address the common objection about 'the number that is missed'.",HIGH,mathematics
+Subtract 348 from 1000.,LOW,mathematics
+Create a simple express.js endpoint that returns JSON from a list.,MEDIUM,coding
+"Derive the gradient and Hessian of the logistic loss with respect to the model weights, and explain the role of each term in optimization.",HIGH,mathematics
+Who wrote the novel Pride and Prejudice?,LOW,factual
+Write a Python generator that yields Fibonacci numbers up to a limit.,MEDIUM,coding
+"Implement a thread-safe in-memory rate limiter in Python supporting both fixed-window and sliding-window strategies, with a test suite that demonstrates a race condition the locking prevents.",HIGH,coding
+What is the chemical symbol for gold?,LOW,factual
+Implement Dijkstra's shortest path in Python on a small graph.,MEDIUM,coding
+"Build a minimal dependency-injection container in TypeScript that supports singleton and transient lifetimes, circular dependency detection, and lazy resolution. Include usage examples and tests.",HIGH,coding
+In which country is the city of Marrakesh?,LOW,factual
+Write a small pytest suite for a string utility module.,MEDIUM,coding
+"Implement a consistent hashing ring in Go with virtual nodes, node addition and removal, and a benchmark comparing key redistribution percentages against naive modulo hashing.",HIGH,coding
+What is the largest planet in the solar system?,LOW,factual
+Create a HashMap from scratch in Python without using dict.,MEDIUM,coding
+"Write a Python implementation of a treap with insert, delete and search, then empirically compare its height distribution against an unbalanced BST over 100k random insertions.",HIGH,coding
+Name the longest river in Africa.,LOW,factual
+Write a Vue component that validates a form before submission.,MEDIUM,coding
+"Create a Rust program implementing a lock-free stack using compare-and-swap, including a stress test that would expose an incorrect memory ordering, and document the memory-ordering decisions.",HIGH,coding
+What year did the Berlin Wall fall?,LOW,factual
+Implement thread-safe counter in Java using atomic variables.,MEDIUM,coding
+"Implement a distributed key-value store simulator in Python with Raft-style leader election, log replication, and a partition-recovery test. Explain each consistency decision.",HIGH,coding
+How many continents are there?,LOW,factual
+"Write an awk one-liner that prints the second column of a CSV, then explain it.",MEDIUM,coding
+"Write a full JVM-style bytecode interpreter for a tiny stack-based language in Java, including a test suite covering arithmetic, branches and a recursive factorial program.",HIGH,coding
+What is the boiling point of water at sea level in Celsius?,LOW,factual
+Create a Makefile with separate build and test targets for a C project.,MEDIUM,coding
+Implement a SQL query planner in Python that can select between a nested-loop and a hash join for a two-table query based on estimated cardinalities. Justify the cost model.,HIGH,coding
+Which planet is known as the Red Planet?,LOW,factual
+Write a Python script that renames all files in a folder by pattern.,MEDIUM,coding
+"Build a Python asyncio web scraper with a bounded concurrency pool, exponential backoff retries, robots.txt respect, and structured logging. Include a dry-run mode and tests.",HIGH,coding
+What language is primarily spoken in Brazil?,LOW,factual
+Implement a basic LRU cache in TypeScript.,MEDIUM,coding
+"Implement the Burrows-Wheeler transform and a move-to-front decoder in C, verify round-trip correctness on sample files, and profile memory usage.",HIGH,coding
+Tell me something interesting about octopuses.,LOW,general
+Write a merge sort implementation in Ruby and add tests.,MEDIUM,coding
+"Write a memoizing, tail-call-optimized interpreter for a small Lisp dialect in Python, with support for closures, macros and garbage collection of unreachable environments.",HIGH,coding
+Give me a quick fun fact about honey.,LOW,general
+Create a SQL view that hides sensitive columns from a customer table.,MEDIUM,coding
+Implement a type checker for a typed mini-language in TypeScript covering inference for let-polymorphism. Include test cases demonstrating soundness and one deliberate unsound edge case you reject.,HIGH,coding
+"Why do cats purr, in simple terms?",LOW,general
+"Write a curl request with basic auth to a JSON API, then parse the response in Python.",MEDIUM,coding
+"Create a Java library implementing an LRU-k cache with tunable k, background eviction, and JMH benchmarks comparing k=1 versus k=5 under a Zipfian workload. Explain the results.",HIGH,coding
+Is it true that bananas are berries?,LOW,general
+Implement a binary heap in Go with push and pop.,MEDIUM,coding
+"Write a C++ lock-free MPSC queue, prove or argue its memory-safety in comments, and provide a stress test with sanitizers enabled.",HIGH,coding
+What is a common nickname for the city of New York?,LOW,general
+Write a Python function that flattens a nested dictionary into dotted keys.,MEDIUM,coding
+"Implement a small event-sourced ledger in Python with snapshotting, replay, and idempotent command handling. Include tests that break the system and show recovery.",HIGH,coding
+"I was wondering, purely as trivia, what the capital of Australia is — quick answer only please.",LOW,factual
+Create a HTML form with client-side validation for a signup page.,MEDIUM,coding
+"Compare the architectures of transformers and recurrent networks under three simultaneous constraints: streaming input, bounded memory, and interpretable attention. Justify the recommendation for each constraint.",HIGH,reasoning
+Just double-checking something quickly: what color does a mixing of blue and yellow paint make?,LOW,general
+Write a Scala function to partition a list by a predicate.,MEDIUM,coding
+"A self-driving stack must choose between a monolithic neural policy and a modular pipeline under three constraints: certification auditability, 100 ms end-to-end latency, and recoverability from sensor failure. Evaluate the trade space.",HIGH,reasoning
+"As a quick side note, could you remind me what the abbreviation CPU stands for?",LOW,factual
+Implement a retry decorator with exponential backoff in Python.,MEDIUM,coding
+"Evaluate whether a startup should adopt microservices in year one, considering three constraints: team of four, uncertain product-market fit, and a hard six-month deadline. Reason through each constraint and state your recommendation with its strongest counterargument.",HIGH,reasoning
+"Sorry to bother, but could you tell me in a sentence what a keyboard shortcut is?",LOW,factual
+Write a small Swift struct for a coordinate with distance calculation.,MEDIUM,coding
+"Analyze how a central bank should respond to simultaneous supply-side inflation and rising unemployment, respecting three constraints: currency stability, debt sustainability, and political feasibility. Identify the tensions between the constraints.",HIGH,reasoning
+"This is probably obvious, but what does the plus icon in a file manager usually do?",LOW,general
+Explain the difference between supervised and unsupervised learning with an example of each.,MEDIUM,explanation
+"Design an interview process for hiring senior ML engineers that satisfies three constraints: under four hours of candidate time, high signal-to-noise on real skills, and low bias amplification. Defend each design choice and name its weakest point.",HIGH,reasoning
+"Odd question, but do penguins live at the North Pole?",LOW,general
+Describe the four steps of the scientific method in your own words.,MEDIUM,explanation
+"Reason through whether nuclear, solar or grid-scale batteries should dominate a nation's 2050 energy mix, under three constraints: cost per MWh, grid inertia requirements, and supply-chain concentration. Show where the constraints conflict.",HIGH,reasoning
+Quick check: is a tomato botanically a fruit?,LOW,factual
+What happens inside a computer between pressing the power button and seeing the login screen? Walk through the stages.,MEDIUM,explanation
+"A hospital must triage algorithm usage between an early-warning sepsis model and manual review, under three constraints: false-positive tolerance, clinician time, and regulatory approval timelines. Construct a rigorous argument for an operating policy.",HIGH,reasoning
+Explain what a VPN is in one sentence.,LOW,explanation
+"Explain why the sky appears blue during the day but red at sunset, without heavy math.",MEDIUM,explanation
+"Evaluate the claim that serverless reduces operational cost for a medium-traffic API, under three constraints: cold-start sensitivity, vendor lock-in, and observability depth. Derive where the claim holds and where it reverses.",HIGH,reasoning
+Describe what a firewall does in the simplest possible terms.,LOW,explanation
+"Compare diesel and petrol engines in terms of efficiency, torque and typical use.",MEDIUM,reasoning
+"Determine the optimal checkpointing interval for a long-running distributed training job given three constraints: failure rate, checkpoint cost, and a deadline. Derive the reasoning from an expected-time model.",HIGH,reasoning
+"Explain, in a single sentence, what an IP address is for.",LOW,explanation
+Summarize the plot of Romeo and Juliet in five sentences.,MEDIUM,summarization
+"Critically analyze the trade-off between model size and quantization error for on-device inference, under three constraints: 2 GB memory, 50 ms latency, and top-5 accuracy within 2 points of the full model. Reason through the Pareto frontier.",HIGH,reasoning
+"Briefly describe what a keyboard does, as if to someone who has never used a computer.",LOW,explanation
+Give me a structured overview of how a bill becomes law in a parliamentary system.,MEDIUM,explanation
+"Give a rigorous technical explanation of how a compiler performs register allocation, covering live-range analysis, the interference graph, and the spilling decision, and explain how each stage constrains the next.",HIGH,explanation
+"This is going to sound like a strange question, but my colleague and I were debating it over lunch and neither of us is sure: what is the capital of Canada?",LOW,factual
+What are the main differences between a virus and a bacterium? Structure your answer as a short table plus a paragraph.,MEDIUM,explanation
+"Provide a deep explanation of how modern CPUs reorder instructions out of order while preserving memory ordering guarantees, covering the reorder buffer, retirement, and the interaction with cache coherence.",HIGH,explanation
+"I have a dinner party coming up this weekend and I want to impress my guests with a little science, so could you tell me, in just a sentence or two, what the speed of sound is in air?",LOW,factual
+"Explain how a refrigerator keeps food cold, covering the refrigerant cycle.",MEDIUM,explanation
+"Explain, at the level of a graduate seminar, how the proof of the PCP theorem establishes hardness of approximation, and analyze where the soundness parameters enter the construction.",HIGH,explanation
+"My nephew asked me this yesterday and I realized I honestly do not know the answer, even though it seems like the kind of thing everyone should know: how many bones are in the human body?",LOW,factual
+"Compare renting versus buying a home for a young professional, listing three factors for each side.",MEDIUM,reasoning
+Prove the spectral theorem for compact operators.,HIGH,mathematics
+"I keep seeing this word everywhere lately, in articles and in conversation, and I have been too embarrassed to ask anyone directly, so I will ask you: what does GIF stand for?",LOW,factual
+Describe the water cycle with each stage named and one sentence per stage.,MEDIUM,explanation
+Derive the Navier-Stokes energy inequality.,HIGH,mathematics
+"Before I plan my trip next month, I just want to double check one basic thing quickly, since I have never traveled south of the equator before: is the weather in Argentina opposite to Europe's seasons?",LOW,factual
+How does an operating system schedule processes on a single-core CPU? Explain the basic idea.,MEDIUM,explanation
+Prove Arzela-Ascoli and give a counterexample.,HIGH,mathematics
+"My grandfather always says this at family dinners and nobody has ever corrected him, so now I am genuinely curious to know if he is right: does lightning never strike the same place twice?",LOW,general
+Outline the pros and cons of remote work for a software team of ten people.,MEDIUM,reasoning
+Derive the entropy lower bound for sorting.,HIGH,mathematics
+"I am filling in a crossword puzzle with my daughter and one of the clues is asking about the largest ocean on Earth, and we have narrowed it down to two answers but cannot agree on which one it is.",LOW,factual
+Explain what happens during a solar eclipse and why they are rare.,MEDIUM,explanation
+Prove Cook's theorem sketch carefully.,HIGH,mathematics
+"At work today someone mentioned in passing that honey apparently never goes bad, and I have been thinking about it all afternoon, so could you just confirm whether that is actually true or an urban myth?",LOW,general
+Summarize the key causes of World War I in a short structured overview.,MEDIUM,summarization
+Derive the Cramer-Rao bound for unbiased estimators.,HIGH,mathematics
+"I was reading a mystery novel last night and the detective kept referring to the time of the local sunset, which made me realize I do not actually know what time the sun sets in my own city on average, or even how to look that up properly.",LOW,general
+"Explain how vaccines train the immune system, mentioning memory cells.",MEDIUM,explanation
+Analyze CAP theorem edge cases rigorously.,HIGH,reasoning
+"While cooking dinner I noticed the recipe said to let the dough rest, which made me wonder about something I have never thought to ask anyone before: does water really boil faster if you add salt to it, or is that just something chefs say?",LOW,general
+"I need to understand how a basic compiler turns source code into machine code — can you walk me through the main phases, one by one, with a small example?",MEDIUM,explanation
+Prove undecidability of the halting problem.,HIGH,mathematics
+What is a database index?,LOW,factual
+"My team is deciding between two cloud providers for a small project — can you explain what factors we should weigh, without deep technical detail?",MEDIUM,reasoning
+Derive the Chernoff bound tail estimate.,HIGH,mathematics
+What is a load balancer?,LOW,factual
+Explain how a database index works in practice.,MEDIUM,explanation
+Critically evaluate the free lunch theorem.,HIGH,reasoning
+What is a web socket?,LOW,factual
+Explain how a load balancer works in practice.,MEDIUM,explanation
+"Analyze a reverse proxy in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a mutex?,LOW,factual
+Explain how a web socket works in practice.,MEDIUM,explanation
+"Analyze a content delivery network in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a hash table?,LOW,factual
+Explain how a mutex works in practice.,MEDIUM,explanation
+"Analyze a TLS certificate in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a binary search tree?,LOW,factual
+Explain how a hash table works in practice.,MEDIUM,explanation
+"Analyze an OAuth token in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a red-black tree?,LOW,factual
+Explain how a binary search tree works in practice.,MEDIUM,explanation
+"Analyze a semaphore in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a graph?,LOW,factual
+Explain how a red-black tree works in practice.,MEDIUM,explanation
+"Analyze a memory leak in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a queue?,LOW,factual
+Explain how a graph works in practice.,MEDIUM,explanation
+"Analyze garbage collection in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a stack?,LOW,factual
+Explain how a queue works in practice.,MEDIUM,explanation
+"Analyze a cache eviction policy in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a compiler pass?,LOW,factual
+Explain how a stack works in practice.,MEDIUM,explanation
+"Analyze a B-tree in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is an interpreter loop?,LOW,factual
+Explain how a compiler pass works in practice.,MEDIUM,explanation
+"Analyze a distributed hash table in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a virtual machine?,LOW,factual
+Explain how an interpreter loop works in practice.,MEDIUM,explanation
+"Analyze a bloom filter in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a container image?,LOW,factual
+Explain how a virtual machine works in practice.,MEDIUM,explanation
+"Analyze a consensus algorithm in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is an ORM mapper?,LOW,factual
+Explain how a container image works in practice.,MEDIUM,explanation
+"Analyze a cap theorem trade-off in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a message queue?,LOW,factual
+Explain how an ORM mapper works in practice.,MEDIUM,explanation
+"Analyze an idempotent operation in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a reverse proxy?,LOW,factual
+Explain how a message queue works in practice.,MEDIUM,explanation
+"Analyze a circuit breaker pattern in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a content delivery network?,LOW,factual
+Explain how a reverse proxy works in practice.,MEDIUM,explanation
+"Analyze a rate limiter in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is a TLS certificate?,LOW,factual
+Explain how a content delivery network works in practice.,MEDIUM,explanation
+"Analyze a leader election in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What is an OAuth token?,LOW,factual
+Explain how a TLS certificate works in practice.,MEDIUM,explanation
+"Analyze a write-ahead log in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a database index mean in plain English?,LOW,factual
+Explain how an OAuth token works in practice.,MEDIUM,explanation
+"Analyze a column store in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a load balancer mean in plain English?,LOW,factual
+Walk me through a database index step by step.,MEDIUM,explanation
+"Analyze a time-series database in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a web socket mean in plain English?,LOW,factual
+Walk me through a load balancer step by step.,MEDIUM,explanation
+"Analyze a vector space model in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a mutex mean in plain English?,LOW,factual
+Walk me through a web socket step by step.,MEDIUM,explanation
+"Analyze a trie in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a hash table mean in plain English?,LOW,factual
+Walk me through a mutex step by step.,MEDIUM,explanation
+"Analyze a suffix array in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a binary search tree mean in plain English?,LOW,factual
+Walk me through a hash table step by step.,MEDIUM,explanation
+"Analyze a skip list in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a red-black tree mean in plain English?,LOW,factual
+Walk me through a binary search tree step by step.,MEDIUM,explanation
+"Analyze photosynthesis in desert plants in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a graph mean in plain English?,LOW,factual
+Walk me through a red-black tree step by step.,MEDIUM,explanation
+"Analyze the tides in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a queue mean in plain English?,LOW,factual
+Walk me through a graph step by step.,MEDIUM,explanation
+"Analyze static electricity in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a stack mean in plain English?,LOW,factual
+Walk me through a queue step by step.,MEDIUM,explanation
+"Analyze the water cycle in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a compiler pass mean in plain English?,LOW,factual
+Walk me through a stack step by step.,MEDIUM,explanation
+"Analyze plate tectonics in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does an interpreter loop mean in plain English?,LOW,factual
+Walk me through a compiler pass step by step.,MEDIUM,explanation
+"Analyze the greenhouse effect in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a virtual machine mean in plain English?,LOW,factual
+Walk me through an interpreter loop step by step.,MEDIUM,explanation
+"Analyze coral bleaching in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does a container image mean in plain English?,LOW,factual
+Walk me through a virtual machine step by step.,MEDIUM,explanation
+"Analyze jet streams in depth: cover its theoretical basis, its practical failure modes, and where current research is heading. Justify each conclusion you draw.",HIGH,reasoning
+What does an ORM mapper mean in plain English?,LOW,factual
+Walk me through a container image step by step.,MEDIUM,explanation
+"Critically evaluate a reverse proxy from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What does a message queue mean in plain English?,LOW,factual
+Walk me through an ORM mapper step by step.,MEDIUM,explanation
+"Critically evaluate a content delivery network from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What does a reverse proxy mean in plain English?,LOW,factual
+Walk me through a message queue step by step.,MEDIUM,explanation
+"Critically evaluate a TLS certificate from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What does a content delivery network mean in plain English?,LOW,factual
+Walk me through a reverse proxy step by step.,MEDIUM,explanation
+"Critically evaluate an OAuth token from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What does a TLS certificate mean in plain English?,LOW,factual
+Walk me through a content delivery network step by step.,MEDIUM,explanation
+"Critically evaluate a semaphore from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What does an OAuth token mean in plain English?,LOW,factual
+Walk me through a TLS certificate step by step.,MEDIUM,explanation
+"Critically evaluate a memory leak from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a database index in one sentence?,LOW,factual
+Walk me through an OAuth token step by step.,MEDIUM,explanation
+"Critically evaluate garbage collection from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a load balancer in one sentence?,LOW,factual
+How does a database index handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a cache eviction policy from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a web socket in one sentence?,LOW,factual
+How does a load balancer handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a B-tree from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a mutex in one sentence?,LOW,factual
+How does a web socket handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a distributed hash table from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a hash table in one sentence?,LOW,factual
+How does a mutex handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a bloom filter from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a binary search tree in one sentence?,LOW,factual
+How does a hash table handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a consensus algorithm from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a red-black tree in one sentence?,LOW,factual
+How does a binary search tree handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a cap theorem trade-off from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a graph in one sentence?,LOW,factual
+How does a red-black tree handle errors or failures?,MEDIUM,explanation
+"Critically evaluate an idempotent operation from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a queue in one sentence?,LOW,factual
+How does a graph handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a circuit breaker pattern from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a stack in one sentence?,LOW,factual
+How does a queue handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a rate limiter from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a compiler pass in one sentence?,LOW,factual
+How does a stack handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a leader election from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define an interpreter loop in one sentence?,LOW,factual
+How does a compiler pass handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a write-ahead log from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a virtual machine in one sentence?,LOW,factual
+How does an interpreter loop handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a column store from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a container image in one sentence?,LOW,factual
+How does a virtual machine handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a time-series database from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define an ORM mapper in one sentence?,LOW,factual
+How does a container image handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a vector space model from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a message queue in one sentence?,LOW,factual
+How does an ORM mapper handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a trie from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a reverse proxy in one sentence?,LOW,factual
+How does a message queue handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a suffix array from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a content delivery network in one sentence?,LOW,factual
+How does a reverse proxy handle errors or failures?,MEDIUM,explanation
+"Critically evaluate a skip list from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define a TLS certificate in one sentence?,LOW,factual
+How does a content delivery network handle errors or failures?,MEDIUM,explanation
+"Critically evaluate photosynthesis in desert plants from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+Can you define an OAuth token in one sentence?,LOW,factual
+How does a TLS certificate handle errors or failures?,MEDIUM,explanation
+"Critically evaluate the tides from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What is the main purpose of a database index?,LOW,factual
+How does an OAuth token handle errors or failures?,MEDIUM,explanation
+"Critically evaluate static electricity from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What is the main purpose of a load balancer?,LOW,factual
+Explain the trade-offs involved when choosing a database index.,MEDIUM,reasoning
+"Critically evaluate the water cycle from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What is the main purpose of a web socket?,LOW,factual
+Explain the trade-offs involved when choosing a load balancer.,MEDIUM,reasoning
+"Critically evaluate plate tectonics from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What is the main purpose of a mutex?,LOW,factual
+Explain the trade-offs involved when choosing a web socket.,MEDIUM,reasoning
+"Critically evaluate the greenhouse effect from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What is the main purpose of a hash table?,LOW,factual
+Explain the trade-offs involved when choosing a mutex.,MEDIUM,reasoning
+"Critically evaluate coral bleaching from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What is the main purpose of a binary search tree?,LOW,factual
+Explain the trade-offs involved when choosing a hash table.,MEDIUM,reasoning
+"Critically evaluate jet streams from the perspective of a senior engineer: what does it optimize for, what does it sacrifice, and under which concrete workload profiles would you advise against it? Reason through each claim.",HIGH,reasoning
+What is the main purpose of a red-black tree?,LOW,factual
+Explain the trade-offs involved when choosing a binary search tree.,MEDIUM,reasoning
+"Construct a rigorous argument about a reverse proxy: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a graph?,LOW,factual
+Explain the trade-offs involved when choosing a red-black tree.,MEDIUM,reasoning
+"Construct a rigorous argument about a content delivery network: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a queue?,LOW,factual
+Explain the trade-offs involved when choosing a graph.,MEDIUM,reasoning
+"Construct a rigorous argument about a TLS certificate: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a stack?,LOW,factual
+Explain the trade-offs involved when choosing a queue.,MEDIUM,reasoning
+"Construct a rigorous argument about an OAuth token: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a compiler pass?,LOW,factual
+Explain the trade-offs involved when choosing a stack.,MEDIUM,reasoning
+"Construct a rigorous argument about a semaphore: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of an interpreter loop?,LOW,factual
+Explain the trade-offs involved when choosing a compiler pass.,MEDIUM,reasoning
+"Construct a rigorous argument about a memory leak: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a virtual machine?,LOW,factual
+Explain the trade-offs involved when choosing an interpreter loop.,MEDIUM,reasoning
+"Construct a rigorous argument about garbage collection: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a container image?,LOW,factual
+Explain the trade-offs involved when choosing a virtual machine.,MEDIUM,reasoning
+"Construct a rigorous argument about a cache eviction policy: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of an ORM mapper?,LOW,factual
+Explain the trade-offs involved when choosing a container image.,MEDIUM,reasoning
+"Construct a rigorous argument about a B-tree: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a message queue?,LOW,factual
+Explain the trade-offs involved when choosing an ORM mapper.,MEDIUM,reasoning
+"Construct a rigorous argument about a distributed hash table: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a reverse proxy?,LOW,factual
+Explain the trade-offs involved when choosing a message queue.,MEDIUM,reasoning
+"Construct a rigorous argument about a bloom filter: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a content delivery network?,LOW,factual
+Explain the trade-offs involved when choosing a reverse proxy.,MEDIUM,reasoning
+"Construct a rigorous argument about a consensus algorithm: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of a TLS certificate?,LOW,factual
+Explain the trade-offs involved when choosing a content delivery network.,MEDIUM,reasoning
+"Construct a rigorous argument about a cap theorem trade-off: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+What is the main purpose of an OAuth token?,LOW,factual
+Explain the trade-offs involved when choosing a TLS certificate.,MEDIUM,reasoning
+"Construct a rigorous argument about an idempotent operation: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a database index typically used?,LOW,factual
+Explain the trade-offs involved when choosing an OAuth token.,MEDIUM,reasoning
+"Construct a rigorous argument about a circuit breaker pattern: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a load balancer typically used?,LOW,factual
+Compare a database index with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a rate limiter: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a web socket typically used?,LOW,factual
+Compare a load balancer with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a leader election: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a mutex typically used?,LOW,factual
+Compare a web socket with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a write-ahead log: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a hash table typically used?,LOW,factual
+Compare a mutex with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a column store: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a binary search tree typically used?,LOW,factual
+Compare a hash table with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a time-series database: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a red-black tree typically used?,LOW,factual
+Compare a binary search tree with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a vector space model: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a graph typically used?,LOW,factual
+Compare a red-black tree with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a trie: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a queue typically used?,LOW,factual
+Compare a graph with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a suffix array: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a stack typically used?,LOW,factual
+Compare a queue with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about a skip list: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a compiler pass typically used?,LOW,factual
+Compare a stack with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about photosynthesis in desert plants: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is an interpreter loop typically used?,LOW,factual
+Compare a compiler pass with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about the tides: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a virtual machine typically used?,LOW,factual
+Compare an interpreter loop with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about static electricity: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a container image typically used?,LOW,factual
+Compare a virtual machine with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about the water cycle: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is an ORM mapper typically used?,LOW,factual
+Compare a container image with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about plate tectonics: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a message queue typically used?,LOW,factual
+Compare an ORM mapper with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about the greenhouse effect: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a reverse proxy typically used?,LOW,factual
+Compare a message queue with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about coral bleaching: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a content delivery network typically used?,LOW,factual
+Compare a reverse proxy with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Construct a rigorous argument about jet streams: state the assumptions, derive the implications step by step, and discuss at least two counterarguments a domain expert might raise.",HIGH,reasoning
+Where is a TLS certificate typically used?,LOW,factual
+Compare a content delivery network with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Given a production system that relies on a reverse proxy, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Where is an OAuth token typically used?,LOW,factual
+Compare a TLS certificate with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Given a production system that relies on a content delivery network, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a database index still relevant today?,LOW,factual
+Compare an OAuth token with its closest alternative and say when each is preferable.,MEDIUM,reasoning
+"Given a production system that relies on a TLS certificate, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a load balancer still relevant today?,LOW,factual
+Summarize the key ideas behind a database index.,MEDIUM,summarization
+"Given a production system that relies on an OAuth token, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a web socket still relevant today?,LOW,factual
+Summarize the key ideas behind a load balancer.,MEDIUM,summarization
+"Given a production system that relies on a semaphore, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a mutex still relevant today?,LOW,factual
+Summarize the key ideas behind a web socket.,MEDIUM,summarization
+"Given a production system that relies on a memory leak, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a hash table still relevant today?,LOW,factual
+Summarize the key ideas behind a mutex.,MEDIUM,summarization
+"Given a production system that relies on garbage collection, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a binary search tree still relevant today?,LOW,factual
+Summarize the key ideas behind a hash table.,MEDIUM,summarization
+"Given a production system that relies on a cache eviction policy, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a red-black tree still relevant today?,LOW,factual
+Summarize the key ideas behind a binary search tree.,MEDIUM,summarization
+"Given a production system that relies on a B-tree, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a graph still relevant today?,LOW,factual
+Summarize the key ideas behind a red-black tree.,MEDIUM,summarization
+"Given a production system that relies on a distributed hash table, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a queue still relevant today?,LOW,factual
+Summarize the key ideas behind a graph.,MEDIUM,summarization
+"Given a production system that relies on a bloom filter, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a stack still relevant today?,LOW,factual
+Summarize the key ideas behind a queue.,MEDIUM,summarization
+"Given a production system that relies on a consensus algorithm, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a compiler pass still relevant today?,LOW,factual
+Summarize the key ideas behind a stack.,MEDIUM,summarization
+"Given a production system that relies on a cap theorem trade-off, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is an interpreter loop still relevant today?,LOW,factual
+Summarize the key ideas behind a compiler pass.,MEDIUM,summarization
+"Given a production system that relies on an idempotent operation, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a virtual machine still relevant today?,LOW,factual
+Summarize the key ideas behind an interpreter loop.,MEDIUM,summarization
+"Given a production system that relies on a circuit breaker pattern, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a container image still relevant today?,LOW,factual
+Summarize the key ideas behind a virtual machine.,MEDIUM,summarization
+"Given a production system that relies on a rate limiter, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is an ORM mapper still relevant today?,LOW,factual
+Summarize the key ideas behind a container image.,MEDIUM,summarization
+"Given a production system that relies on a leader election, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a message queue still relevant today?,LOW,factual
+Summarize the key ideas behind an ORM mapper.,MEDIUM,summarization
+"Given a production system that relies on a write-ahead log, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a reverse proxy still relevant today?,LOW,factual
+Summarize the key ideas behind a message queue.,MEDIUM,summarization
+"Given a production system that relies on a column store, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a content delivery network still relevant today?,LOW,factual
+Summarize the key ideas behind a reverse proxy.,MEDIUM,summarization
+"Given a production system that relies on a time-series database, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is a TLS certificate still relevant today?,LOW,factual
+Summarize the key ideas behind a content delivery network.,MEDIUM,summarization
+"Given a production system that relies on a vector space model, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+Is an OAuth token still relevant today?,LOW,factual
+Summarize the key ideas behind a TLS certificate.,MEDIUM,summarization
+"Given a production system that relies on a trie, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a database index fall under?,LOW,factual
+Summarize the key ideas behind an OAuth token.,MEDIUM,summarization
+"Given a production system that relies on a suffix array, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a load balancer fall under?,LOW,factual
+Describe the lifecycle of a database index.,MEDIUM,explanation
+"Given a production system that relies on a skip list, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a web socket fall under?,LOW,factual
+Describe the lifecycle of a load balancer.,MEDIUM,explanation
+"Given a production system that relies on photosynthesis in desert plants, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a mutex fall under?,LOW,factual
+Describe the lifecycle of a web socket.,MEDIUM,explanation
+"Given a production system that relies on the tides, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a hash table fall under?,LOW,factual
+Describe the lifecycle of a mutex.,MEDIUM,explanation
+"Given a production system that relies on static electricity, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a binary search tree fall under?,LOW,factual
+Describe the lifecycle of a hash table.,MEDIUM,explanation
+"Given a production system that relies on the water cycle, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a red-black tree fall under?,LOW,factual
+Describe the lifecycle of a binary search tree.,MEDIUM,explanation
+"Given a production system that relies on plate tectonics, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a graph fall under?,LOW,factual
+Describe the lifecycle of a red-black tree.,MEDIUM,explanation
+"Given a production system that relies on the greenhouse effect, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a queue fall under?,LOW,factual
+Describe the lifecycle of a graph.,MEDIUM,explanation
+"Given a production system that relies on coral bleaching, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a stack fall under?,LOW,factual
+Describe the lifecycle of a queue.,MEDIUM,explanation
+"Given a production system that relies on jet streams, analyze how it degrades under a 10x load increase, which guarantees are violated first, and what a principled mitigation plan would look like. Reason through the failure ordering.",HIGH,reasoning
+What category does a compiler pass fall under?,LOW,factual
+Describe the lifecycle of a stack.,MEDIUM,explanation
+"Assess a reverse proxy against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does an interpreter loop fall under?,LOW,factual
+Describe the lifecycle of a compiler pass.,MEDIUM,explanation
+"Assess a content delivery network against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does a virtual machine fall under?,LOW,factual
+Describe the lifecycle of an interpreter loop.,MEDIUM,explanation
+"Assess a TLS certificate against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does a container image fall under?,LOW,factual
+Describe the lifecycle of a virtual machine.,MEDIUM,explanation
+"Assess an OAuth token against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does an ORM mapper fall under?,LOW,factual
+Describe the lifecycle of a container image.,MEDIUM,explanation
+"Assess a semaphore against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does a message queue fall under?,LOW,factual
+Describe the lifecycle of an ORM mapper.,MEDIUM,explanation
+"Assess a memory leak against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does a reverse proxy fall under?,LOW,factual
+Describe the lifecycle of a message queue.,MEDIUM,explanation
+"Assess garbage collection against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does a content delivery network fall under?,LOW,factual
+Describe the lifecycle of a reverse proxy.,MEDIUM,explanation
+"Assess a cache eviction policy against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does a TLS certificate fall under?,LOW,factual
+Describe the lifecycle of a content delivery network.,MEDIUM,explanation
+"Assess a B-tree against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+What category does an OAuth token fall under?,LOW,factual
+Describe the lifecycle of a TLS certificate.,MEDIUM,explanation
+"Assess a distributed hash table against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+Give a one-line definition of a database index.,LOW,factual
+Describe the lifecycle of an OAuth token.,MEDIUM,explanation
+"Assess a bloom filter against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+Give a one-line definition of a load balancer.,LOW,factual
+"What are the practical limitations of a database index, and how do engineers work around them?",MEDIUM,reasoning
+"Assess a consensus algorithm against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+Give a one-line definition of a web socket.,LOW,factual
+"What are the practical limitations of a load balancer, and how do engineers work around them?",MEDIUM,reasoning
+"Assess a cap theorem trade-off against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning
+Give a one-line definition of a mutex.,LOW,factual
+"What are the practical limitations of a web socket, and how do engineers work around them?",MEDIUM,reasoning
+"Assess an idempotent operation against three simultaneous engineering constraints: correctness under concurrency, operational cost, and observability. Derive where the constraints conflict and propose a defensible resolution.",HIGH,reasoning

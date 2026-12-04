@@ -1,0 +1,28 @@
+# NeuroRoute – Streamlit theme configuration
+# Dark navy background with indigo/purple accents.
+
+[theme]
+# Base dark background
+base = "dark"
+
+# Primary accent (indigo) — buttons, links, active widgets
+primaryColor = "#6366f1"
+
+# Main background — deep navy
+backgroundColor = "#0b1120"
+
+# Sidebar / secondary background — slightly lighter navy
+secondaryBackgroundColor = "#131c31"
+
+# Text colour — soft off-white for contrast on navy
+textColor = "#e2e8f0"
+
+# Typography
+font = "sans serif"
+
+[server]
+# Keep the dashboard headless-friendly; no auto browser popup in CI/dev scripts
+headless = true
+
+[browser]
+gatherUsageStats = false

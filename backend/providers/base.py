@@ -51,6 +51,18 @@ class ProviderResponse:
     provider_latency_ms:
         Wall-clock time for the provider API call in milliseconds,
         measured with ``time.perf_counter()``.  ``None`` for mock.
+
+    Phase 6.1 additions (optional, None when not available)
+    -------------------------------------------------------
+    finish_reason:
+        Why the model stopped generating, as reported by the API
+        (``"stop"`` = natural end, ``"length"`` = token limit hit).
+        ``None`` for mock.
+    is_truncated:
+        ``True`` when the response was cut off (finish_reason == "length"
+        or the hard character limit was reached).  ``None`` when unknown;
+        ``False`` for the mock provider (its responses are fixed templates
+        that are never truncated).
     """
     # Core
     text:     str
@@ -63,6 +75,10 @@ class ProviderResponse:
     completion_tokens:   Optional[int]   = field(default=None)
     total_tokens:        Optional[int]   = field(default=None)
     provider_latency_ms: Optional[float] = field(default=None)
+
+    # Phase 6.1 – completion completeness
+    finish_reason: Optional[str]  = field(default=None)
+    is_truncated:  Optional[bool] = field(default=None)
 
 
 class LLMProvider(ABC):

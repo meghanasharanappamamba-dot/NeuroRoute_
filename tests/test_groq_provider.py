@@ -53,6 +53,20 @@ def _make_settings(
         groq_reasoning_model  = reasoning,
         groq_timeout_seconds  = timeout,
         groq_max_retries      = retries,
+        classifier_mode       = "hybrid",
+        ml_threshold          = 0.50,
+        ml_artifact_path      = "",
+        quality_threshold     = 0.70,
+        escalation_enabled    = True,
+        max_escalations       = 1,
+        db_path               = "neuroroute_test.db",
+        cost_tracking         = False,
+        adaptive_enabled      = True,
+        adaptive_min_samples  = 10,
+        adaptive_window_days  = 30,
+        adaptive_baseline_max_quality    = 0.60,
+        adaptive_candidate_min_quality   = 0.75,
+        adaptive_candidate_margin        = 0.10,
     )
 
 
@@ -62,6 +76,7 @@ def _make_completion(
     prompt_tokens: int   = 10,
     completion_tokens: int = 20,
     total_tokens: int    = 30,
+    finish_reason: str   = "stop",
 ):
     """Build a minimal fake Groq ChatCompletion response object."""
     usage = SimpleNamespace(
@@ -70,7 +85,7 @@ def _make_completion(
         total_tokens      = total_tokens,
     )
     message = SimpleNamespace(content=text)
-    choice  = SimpleNamespace(message=message)
+    choice  = SimpleNamespace(message=message, finish_reason=finish_reason)
     return SimpleNamespace(choices=[choice], model=model, usage=usage)
 
 
@@ -543,9 +558,9 @@ class TestBuildProviderFactory:
 
 
 class TestGroqProviderMaxTokens:
-    """The Groq API call must pass the per-route max_tokens limit."""
+    """The Groq API call must pass the per-route max_tokens limit (Phase 6.1)."""
 
-    _EXPECTED = {Route.QUICK: 512, Route.BALANCED: 1024, Route.REASONING: 2048}
+    _EXPECTED = {Route.QUICK: 512, Route.BALANCED: 1536, Route.REASONING: 4096}
 
     def setup_method(self):
         self.mock_client = MagicMock()
@@ -557,20 +572,138 @@ class TestGroqProviderMaxTokens:
         kwargs = self.mock_client.chat.completions.create.call_args.kwargs
         assert kwargs["max_tokens"] == 512
 
-    def test_balanced_limit_is_1024(self):
+    def test_balanced_limit_is_1536(self):
         self.provider.generate("test", Route.BALANCED)
         kwargs = self.mock_client.chat.completions.create.call_args.kwargs
-        assert kwargs["max_tokens"] == 1024
+        assert kwargs["max_tokens"] == 1536
 
-    def test_reasoning_limit_is_2048(self):
+    def test_reasoning_limit_is_4096(self):
         self.provider.generate("test", Route.REASONING)
         kwargs = self.mock_client.chat.completions.create.call_args.kwargs
-        assert kwargs["max_tokens"] == 2048
+        assert kwargs["max_tokens"] == 4096
 
     def test_all_limits_match_expected_table(self):
         from backend.providers.groq_provider import _MAX_TOKENS
         for route, expected in self._EXPECTED.items():
             assert _MAX_TOKENS[route] == expected
+
+
+# ===========================================================================
+# GroqLLMProvider – system prompt (Phase 6.1)
+# ===========================================================================
+
+
+class TestGroqProviderSystemPrompt:
+    """Every request must include the formatting system prompt."""
+
+    def setup_method(self):
+        self.mock_client = MagicMock()
+        self.mock_client.chat.completions.create.return_value = _make_completion()
+        self.provider, _ = _make_provider(mock_client=self.mock_client)
+
+    def test_system_message_present(self):
+        self.provider.generate("test", Route.QUICK)
+        messages = self.mock_client.chat.completions.create.call_args.kwargs["messages"]
+        system = [m for m in messages if m["role"] == "system"]
+        assert len(system) == 1
+
+    def test_system_message_first(self):
+        self.provider.generate("test", Route.QUICK)
+        messages = self.mock_client.chat.completions.create.call_args.kwargs["messages"]
+        assert messages[0]["role"] == "system"
+
+    def test_user_message_still_present(self):
+        self.provider.generate("my question", Route.QUICK)
+        messages = self.mock_client.chat.completions.create.call_args.kwargs["messages"]
+        user = [m for m in messages if m["role"] == "user"]
+        assert len(user) == 1
+        assert user[0]["content"] == "my question"
+
+    def test_system_prompt_mentions_inline_math(self):
+        from backend.providers.groq_provider import _SYSTEM_PROMPT
+        assert "$" in _SYSTEM_PROMPT
+
+    def test_system_prompt_mentions_code_blocks(self):
+        from backend.providers.groq_provider import _SYSTEM_PROMPT
+        assert "code block" in _SYSTEM_PROMPT.lower()
+
+    def test_system_prompt_mentions_tables(self):
+        from backend.providers.groq_provider import _SYSTEM_PROMPT
+        assert "table" in _SYSTEM_PROMPT.lower()
+
+
+# ===========================================================================
+# GroqLLMProvider – finish_reason and truncation (Phase 6.1)
+# ===========================================================================
+
+
+class TestGroqProviderFinishReason:
+    """finish_reason and is_truncated must reflect the provider's report."""
+
+    def setup_method(self):
+        self.mock_client = MagicMock()
+        self.provider, _ = _make_provider(mock_client=self.mock_client)
+
+    def _set_completion(self, **kwargs):
+        self.mock_client.chat.completions.create.return_value = _make_completion(**kwargs)
+
+    def test_finish_reason_captured_stop(self):
+        self._set_completion(finish_reason="stop")
+        resp = self.provider.generate("test", Route.QUICK)
+        assert resp.finish_reason == "stop"
+        assert resp.is_truncated is False
+
+    def test_finish_reason_captured_length(self):
+        self._set_completion(finish_reason="length")
+        resp = self.provider.generate("test", Route.QUICK)
+        assert resp.finish_reason == "length"
+        assert resp.is_truncated is True
+
+    def test_missing_finish_reason_is_none(self):
+        completion = _make_completion()
+        # Remove the attribute entirely
+        del completion.choices[0].finish_reason
+        self.mock_client.chat.completions.create.return_value = completion
+        resp = self.provider.generate("test", Route.QUICK)
+        assert resp.finish_reason is None
+        assert resp.is_truncated is False
+
+    def test_char_limit_truncation_also_sets_is_truncated(self):
+        # finish_reason is "stop" but the text exceeds the hard char limit
+        self._set_completion(text="x" * 5000, finish_reason="stop")
+        resp = self.provider.generate("test", Route.QUICK)
+        assert resp.is_truncated is True
+        assert "[Response truncated at 4000 characters]" in resp.text
+
+    def test_mock_provider_is_never_truncated(self):
+        from backend.providers.mock_provider import MockLLMProvider
+        resp = MockLLMProvider().generate("test", Route.QUICK)
+        assert resp.is_truncated is False
+
+    def test_is_truncated_flows_through_inference_service(self):
+        """ChatResponse.is_truncated must mirror the provider's flag."""
+        from backend.inference import InferenceService
+
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = _make_completion(
+            finish_reason="length"
+        )
+        provider, _ = _make_provider(mock_client=mock_client)
+        service = InferenceService(provider=provider)
+        result = service.run("What is RAM?")
+        assert result.is_truncated is True
+
+    def test_is_truncated_false_flows_through_inference_service(self):
+        from backend.inference import InferenceService
+
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = _make_completion(
+            finish_reason="stop"
+        )
+        provider, _ = _make_provider(mock_client=mock_client)
+        service = InferenceService(provider=provider)
+        result = service.run("What is RAM?")
+        assert result.is_truncated is False
 
 
 # ===========================================================================

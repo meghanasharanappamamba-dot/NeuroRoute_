@@ -99,9 +99,10 @@ class MockLLMProvider(LLMProvider):
         text = template.format(query=display_query)
 
         return ProviderResponse(
-            text     = text,
-            provider = _PROVIDER_ID,
-            is_mock  = True,
+            text         = text,
+            provider     = _PROVIDER_ID,
+            is_mock      = True,
+            is_truncated = False,   # fixed templates are never cut off
         )
 
     def health_check(self) -> bool:

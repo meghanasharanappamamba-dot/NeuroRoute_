@@ -111,12 +111,26 @@ class AnalyzeResponse(BaseModel):
     ``analysis_method`` is always set to ``"heuristic"`` until a trained
     ML model is wired in.  This field lets callers know not to treat the
     classification as a probabilistic score.
+
+    Phase 7C adds the optional ``classification`` sub-object.  Existing
+    clients that do not read the new field are unaffected.
     """
     task_type:       TaskType   = Field(..., description="Detected task category")
     complexity:      Complexity = Field(..., description="LOW / MEDIUM / HIGH")
     features:        QueryFeatures
     analysis_method: str        = Field(..., description="'heuristic' or 'ml_classifier'")
     explanation:     str        = Field(..., description="Human-readable rationale for the classification")
+
+    # Phase 7C — hybrid classifier detail (optional, backward-compatible)
+    classifier_mode:          Optional[str]              = Field(default=None, description="'heuristic'|'ml'|'hybrid'")
+    classification_source:    Optional[str]              = Field(default=None, description="Which classifier determined the final answer")
+    heuristic_complexity:     Optional[str]              = Field(default=None, description="Raw heuristic prediction")
+    ml_complexity:            Optional[str]              = Field(default=None, description="Raw ML prediction, null when unavailable")
+    ml_probability:           Optional[float]            = Field(default=None, description="ML max class score (uncalibrated, NOT confidence)")
+    ml_probabilities:         Optional[dict[str, float]] = Field(default=None, description="Per-class ML scores (uncalibrated)")
+    classification_latency_ms: Optional[float]           = Field(default=None, description="Classification step wall-clock time (ms)")
+    classification_reason:    Optional[str]              = Field(default=None, description="Human-readable decision explanation")
+    ml_available:             Optional[bool]             = Field(default=None, description="Whether ML artifact is loaded")
 
 
 # ---------------------------------------------------------------------------
@@ -181,6 +195,8 @@ class ChatResponse(BaseModel):
     provider_latency_ms Wall-clock time for the provider API call (ms).
     total_latency_ms    Wall-clock time for the entire pipeline (ms),
                         including analysis and routing overhead.
+    is_truncated        True when the provider's finish_reason was "length"
+                        (completion hit its token limit).  None for mock.
     """
     # Core fields — always present
     query:          str        = Field(..., description="Original user query")
@@ -201,3 +217,41 @@ class ChatResponse(BaseModel):
     total_tokens:        Optional[int]   = Field(default=None, description="Total tokens (from API)")
     provider_latency_ms: Optional[float] = Field(default=None, description="Provider API call latency in ms")
     total_latency_ms:    Optional[float] = Field(default=None, description="Full pipeline latency in ms")
+    is_truncated:        Optional[bool]  = Field(default=None, description="True when the response hit its completion token limit")
+
+    # Phase 7C — hybrid classifier detail (optional, backward-compatible)
+    classifier_mode:          Optional[str]              = Field(default=None, description="'heuristic'|'ml'|'hybrid'")
+    classification_source:    Optional[str]              = Field(default=None, description="Which classifier determined the final answer")
+    heuristic_complexity:     Optional[str]              = Field(default=None, description="Raw heuristic prediction")
+    ml_complexity:            Optional[str]              = Field(default=None, description="Raw ML prediction, null when unavailable")
+    ml_probability:           Optional[float]            = Field(default=None, description="ML max class score (uncalibrated, NOT confidence)")
+    ml_probabilities:         Optional[dict[str, float]] = Field(default=None, description="Per-class ML scores (uncalibrated)")
+    classification_latency_ms: Optional[float]           = Field(default=None, description="Classification step wall-clock time (ms)")
+    classification_reason:    Optional[str]              = Field(default=None, description="Human-readable decision explanation")
+    ml_available:             Optional[bool]             = Field(default=None, description="Whether ML artifact is loaded")
+
+    # Phase 8 — quality verification and escalation (optional, backward-compatible)
+    # quality_score is a heuristic structural estimate in [0.0, 1.0].
+    # It is NOT factual accuracy, semantic correctness, or calibrated confidence.
+    quality_score:     Optional[float] = Field(default=None, description="Heuristic quality score [0.0-1.0]. NOT factual accuracy or calibrated confidence.")
+    quality_status:    Optional[str]   = Field(default=None, description="'pass' | 'fail' | 'skip' (skipped for mock provider)")
+    quality_signals:   Optional[dict]  = Field(default=None, description="Individual quality signal values {signal_name: bool}")
+    initial_route:     Optional[str]   = Field(default=None, description="Route used for the first inference attempt")
+    final_route:       Optional[str]   = Field(default=None, description="Route used for the response returned to the caller")
+    escalation_count:  Optional[int]   = Field(default=None, description="Number of escalation steps taken (0 = no escalation)")
+    escalation_reason: Optional[str]   = Field(default=None, description="Why escalation was triggered, or why it was skipped")
+    attempt_history:   Optional[list]  = Field(default=None, description="Ordered list of attempt records (route, model_id, quality_score, tokens, latency_ms)")
+
+    # Phase 9 — cost tracking and persistence (optional, backward-compatible)
+    request_id:           Optional[str]   = Field(default=None, description="UUID assigned at persistence time")
+    estimated_cost_usd:   Optional[float] = Field(default=None, description="ESTIMATE only. NOT actual charge. See cost disclaimer.")
+    cost_model_id:        Optional[str]   = Field(default=None, description="Model ID used for cost pricing")
+    persistence_ok:       Optional[bool]  = Field(default=None, description="True when the request was successfully persisted")
+
+    # Phase 10 — adaptive routing (optional, backward-compatible)
+    baseline_route:          Optional[str]  = Field(default=None, description="Route the baseline policy would choose")
+    adaptive_route:          Optional[str]  = Field(default=None, description="Route the adaptive policy chose (equal to baseline when not applied)")
+    adaptive_applied:        Optional[bool] = Field(default=None, description="True when adaptive routing changed the initial route")
+    adaptive_reason:         Optional[str]  = Field(default=None, description="Human-readable explanation of the adaptive decision")
+    adaptive_sample_count:   Optional[int]  = Field(default=None, description="Number of historical observations the decision was based on")
+    adaptive_statistics:     Optional[dict] = Field(default=None, description="Historical statistics per route/model used in the decision")

@@ -1,0 +1,113 @@
+{
+  "note": "All metrics are computed on held-out data never seen during training or hyperparameter selection. Probabilities from predict_proba are decision scores (softmax outputs), NOT calibrated confidence values.",
+  "split": {
+    "train": 422,
+    "val": 89,
+    "test": 89,
+    "train_class_counts": {
+      "LOW": 143,
+      "MEDIUM": 143,
+      "HIGH": 136
+    },
+    "val_class_counts": {
+      "LOW": 29,
+      "MEDIUM": 28,
+      "HIGH": 32
+    },
+    "test_class_counts": {
+      "MEDIUM": 29,
+      "LOW": 28,
+      "HIGH": 32
+    }
+  },
+  "validation": {
+    "accuracy": 0.7303370786516854,
+    "macro_precision": 0.7789782579698546,
+    "macro_recall": 0.7157738095238096,
+    "macro_f1": 0.6590337766808355,
+    "avg_latency_ms": 0.0734,
+    "per_class": {
+      "LOW": {
+        "precision": 0.5918367346938775,
+        "recall": 1.0,
+        "f1": 0.7435897435897436,
+        "support": 29
+      },
+      "MEDIUM": {
+        "precision": 0.8333333333333334,
+        "recall": 0.17857142857142858,
+        "f1": 0.29411764705882354,
+        "support": 28
+      },
+      "HIGH": {
+        "precision": 0.9117647058823529,
+        "recall": 0.96875,
+        "f1": 0.9393939393939394,
+        "support": 32
+      }
+    },
+    "confusion_matrix": [
+      [
+        29,
+        0,
+        0
+      ],
+      [
+        20,
+        5,
+        3
+      ],
+      [
+        0,
+        1,
+        31
+      ]
+    ],
+    "n_samples": 89
+  },
+  "test": {
+    "accuracy": 0.39325842696629215,
+    "macro_precision": 0.5232876712328767,
+    "macro_recall": 0.4112274220032841,
+    "macro_f1": 0.3242495678139243,
+    "avg_latency_ms": 0.0654,
+    "per_class": {
+      "LOW": {
+        "precision": 0.3698630136986301,
+        "recall": 0.9642857142857143,
+        "f1": 0.5346534653465347,
+        "support": 28
+      },
+      "MEDIUM": {
+        "precision": 1.0,
+        "recall": 0.20689655172413793,
+        "f1": 0.34285714285714286,
+        "support": 29
+      },
+      "HIGH": {
+        "precision": 0.2,
+        "recall": 0.0625,
+        "f1": 0.09523809523809523,
+        "support": 32
+      }
+    },
+    "confusion_matrix": [
+      [
+        27,
+        0,
+        1
+      ],
+      [
+        16,
+        6,
+        7
+      ],
+      [
+        30,
+        0,
+        2
+      ]
+    ],
+    "n_samples": 89
+  }
+}
