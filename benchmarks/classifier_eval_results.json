@@ -1,0 +1,295 @@
+{
+  "leakage_check": {
+    "frame_groups_total": 21,
+    "leaking_frame_groups": 0,
+    "leakage_examples": {}
+  },
+  "datasets": {
+    "held_out_test": {
+      "heuristic": {
+        "n": 89,
+        "accuracy": 0.7303370786516854,
+        "macro_f1": 0.688294962267565,
+        "high_recall": 1.0,
+        "per_class": {
+          "LOW": {
+            "precision": 0.5555555555555556,
+            "recall": 0.8928571428571429,
+            "f1": 0.684931506849315,
+            "support": 28
+          },
+          "MEDIUM": {
+            "precision": 0.8,
+            "recall": 0.27586206896551724,
+            "f1": 0.4102564102564103,
+            "support": 29
+          },
+          "HIGH": {
+            "precision": 0.9411764705882353,
+            "recall": 1.0,
+            "f1": 0.9696969696969697,
+            "support": 32
+          }
+        },
+        "confusion_matrix": [
+          [
+            25,
+            2,
+            1
+          ],
+          [
+            20,
+            8,
+            1
+          ],
+          [
+            0,
+            0,
+            32
+          ]
+        ],
+        "under_routing_rate": 0.0,
+        "over_routing_rate": 0.10714285714285714,
+        "under_routing_count": 0,
+        "over_routing_count": 3
+      },
+      "ml": {
+        "n": 89,
+        "accuracy": 0.39325842696629215,
+        "macro_f1": 0.3242495678139242,
+        "high_recall": 0.0625,
+        "per_class": {
+          "LOW": {
+            "precision": 0.3698630136986301,
+            "recall": 0.9642857142857143,
+            "f1": 0.5346534653465346,
+            "support": 28
+          },
+          "MEDIUM": {
+            "precision": 1.0,
+            "recall": 0.20689655172413793,
+            "f1": 0.34285714285714286,
+            "support": 29
+          },
+          "HIGH": {
+            "precision": 0.2,
+            "recall": 0.0625,
+            "f1": 0.09523809523809523,
+            "support": 32
+          }
+        },
+        "confusion_matrix": [
+          [
+            27,
+            0,
+            1
+          ],
+          [
+            16,
+            6,
+            7
+          ],
+          [
+            30,
+            0,
+            2
+          ]
+        ],
+        "under_routing_rate": 0.9375,
+        "over_routing_rate": 0.03571428571428571,
+        "under_routing_count": 30,
+        "over_routing_count": 1
+      },
+      "hybrid": {
+        "n": 89,
+        "accuracy": 0.7191011235955056,
+        "macro_f1": 0.6695254800259697,
+        "high_recall": 1.0,
+        "per_class": {
+          "LOW": {
+            "precision": 0.5555555555555556,
+            "recall": 0.8928571428571429,
+            "f1": 0.684931506849315,
+            "support": 28
+          },
+          "MEDIUM": {
+            "precision": 0.7777777777777778,
+            "recall": 0.2413793103448276,
+            "f1": 0.368421052631579,
+            "support": 29
+          },
+          "HIGH": {
+            "precision": 0.9142857142857143,
+            "recall": 1.0,
+            "f1": 0.955223880597015,
+            "support": 32
+          }
+        },
+        "confusion_matrix": [
+          [
+            25,
+            2,
+            1
+          ],
+          [
+            20,
+            7,
+            2
+          ],
+          [
+            0,
+            0,
+            32
+          ]
+        ],
+        "under_routing_rate": 0.0,
+        "over_routing_rate": 0.10714285714285714,
+        "under_routing_count": 0,
+        "over_routing_count": 3
+      }
+    },
+    "independent_eval": {
+      "heuristic": {
+        "n": 60,
+        "accuracy": 0.6,
+        "macro_f1": 0.5899363794100635,
+        "high_recall": 0.7,
+        "per_class": {
+          "LOW": {
+            "precision": 1.0,
+            "recall": 0.3,
+            "f1": 0.4615384615384615,
+            "support": 20
+          },
+          "MEDIUM": {
+            "precision": 0.4444444444444444,
+            "recall": 0.8,
+            "f1": 0.5714285714285714,
+            "support": 20
+          },
+          "HIGH": {
+            "precision": 0.7777777777777778,
+            "recall": 0.7,
+            "f1": 0.7368421052631577,
+            "support": 20
+          }
+        },
+        "confusion_matrix": [
+          [
+            6,
+            14,
+            0
+          ],
+          [
+            0,
+            16,
+            4
+          ],
+          [
+            0,
+            6,
+            14
+          ]
+        ],
+        "under_routing_rate": 0.3,
+        "over_routing_rate": 0.7,
+        "under_routing_count": 6,
+        "over_routing_count": 14
+      },
+      "ml": {
+        "n": 60,
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.8306878306878307,
+        "high_recall": 0.95,
+        "per_class": {
+          "LOW": {
+            "precision": 0.7727272727272727,
+            "recall": 0.85,
+            "f1": 0.8095238095238095,
+            "support": 20
+          },
+          "MEDIUM": {
+            "precision": 0.875,
+            "recall": 0.7,
+            "f1": 0.7777777777777777,
+            "support": 20
+          },
+          "HIGH": {
+            "precision": 0.8636363636363636,
+            "recall": 0.95,
+            "f1": 0.9047619047619048,
+            "support": 20
+          }
+        },
+        "confusion_matrix": [
+          [
+            17,
+            1,
+            2
+          ],
+          [
+            5,
+            14,
+            1
+          ],
+          [
+            0,
+            1,
+            19
+          ]
+        ],
+        "under_routing_rate": 0.05,
+        "over_routing_rate": 0.15,
+        "under_routing_count": 1,
+        "over_routing_count": 3
+      },
+      "hybrid": {
+        "n": 60,
+        "accuracy": 0.6333333333333333,
+        "macro_f1": 0.6044324648098233,
+        "high_recall": 0.85,
+        "per_class": {
+          "LOW": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "support": 20
+          },
+          "MEDIUM": {
+            "precision": 0.48484848484848486,
+            "recall": 0.8,
+            "f1": 0.6037735849056605,
+            "support": 20
+          },
+          "HIGH": {
+            "precision": 0.7727272727272727,
+            "recall": 0.85,
+            "f1": 0.8095238095238095,
+            "support": 20
+          }
+        },
+        "confusion_matrix": [
+          [
+            5,
+            14,
+            1
+          ],
+          [
+            0,
+            16,
+            4
+          ],
+          [
+            0,
+            3,
+            17
+          ]
+        ],
+        "under_routing_rate": 0.15,
+        "over_routing_rate": 0.75,
+        "under_routing_count": 3,
+        "over_routing_count": 15
+      }
+    }
+  }
+}

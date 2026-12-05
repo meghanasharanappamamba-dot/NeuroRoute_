@@ -38,6 +38,13 @@ Given the baseline route for a query's (task_type, complexity) group:
       cost must not exceed the baseline's by more than 3×.
       Missing feedback or cost is treated as UNAVAILABLE (never as zero
       and never as a veto).
+    LATENCY IS MONITORED BUT NOT A DECISION INPUT: average latency per
+    route is collected in the statistics and displayed on the dashboard,
+    but no promotion gate compares latency between routes.  This is a
+    deliberate engineering choice — latency differences between tiers
+    are dominated by model size, and trading measured milliseconds
+    against quality gates would encourage under-routing.  Latency data
+    remains available for operators to inspect.
 7.  On promotion: return the higher route; escalation limits are untouched
     (the promoted route is the INITIAL attempt; the ordinary Phase 8
     escalation chain still applies from there).

@@ -1,0 +1,268 @@
+{
+  "mode": "live",
+  "label": "LIVE \u2014 real Groq inference; cost figures are ESTIMATES, not actual billing.",
+  "generated_at": "2026-12-05T19:55:52Z",
+  "aborted_reason": null,
+  "adaptive_start_condition": "Resumed run: isolated benchmark database carried over from the previous run; adaptive history has accumulated and is NO LONGER cold-start. Comparisons with the original cold-start offline results are not like-for-like.",
+  "resumed": true,
+  "total_records": 28,
+  "total_failures": 1,
+  "attempts_used": 29,
+  "is_partial": true,
+  "completeness": {
+    "fixed_quick": {
+      "completed": 15,
+      "total": 15,
+      "missing": [],
+      "complete": true
+    },
+    "fixed_balanced": {
+      "completed": 7,
+      "total": 15,
+      "missing": [
+        "bq-07",
+        "bq-08",
+        "bq-09",
+        "bq-10",
+        "bq-12",
+        "bq-13",
+        "bq-14",
+        "bq-15"
+      ],
+      "complete": false
+    },
+    "fixed_reasoning": {
+      "completed": 3,
+      "total": 15,
+      "missing": [
+        "bq-02",
+        "bq-03",
+        "bq-04",
+        "bq-05",
+        "bq-07",
+        "bq-08",
+        "bq-09",
+        "bq-10",
+        "bq-12",
+        "bq-13",
+        "bq-14",
+        "bq-15"
+      ],
+      "complete": false
+    },
+    "neuroute": {
+      "completed": 3,
+      "total": 15,
+      "missing": [
+        "bq-02",
+        "bq-03",
+        "bq-04",
+        "bq-05",
+        "bq-07",
+        "bq-08",
+        "bq-09",
+        "bq-10",
+        "bq-12",
+        "bq-13",
+        "bq-14",
+        "bq-15"
+      ],
+      "complete": false
+    }
+  },
+  "strategy_summaries": {
+    "fixed_quick": {
+      "n": 15,
+      "success_count": 14,
+      "success_rate": 0.9333333333333333,
+      "latency_mean_ms": 1657.077733333333,
+      "latency_median_ms": 1038.322,
+      "latency_p95_ms": 4260.667299999999,
+      "total_tokens": 8797.0,
+      "avg_tokens": 586.4666666666667,
+      "avg_prompt_tokens": 231.06666666666666,
+      "avg_completion_tokens": 355.4,
+      "estimated_cost_usd_total": 0.00250838,
+      "estimated_cost_usd_avg": 0.00016722533333333333,
+      "cost_coverage": 1.0,
+      "avg_quality_score": 0.74,
+      "quality_pass_rate": 0.4,
+      "escalation_rate": 0.0,
+      "promotion_rate": 0.0,
+      "route_accuracy": 0.3333333333333333,
+      "reference_correct_rate": 1.0,
+      "reference_check_count": 5
+    },
+    "fixed_balanced": {
+      "n": 7,
+      "success_count": 7,
+      "success_rate": 1.0,
+      "latency_mean_ms": 1159.4417142857142,
+      "latency_median_ms": 1296.696,
+      "latency_p95_ms": 2137.3843999999995,
+      "total_tokens": 3139.0,
+      "avg_tokens": 448.42857142857144,
+      "avg_prompt_tokens": 174.14285714285714,
+      "avg_completion_tokens": 274.2857142857143,
+      "estimated_cost_usd_total": 0.0086552,
+      "estimated_cost_usd_avg": 0.0012364571428571428,
+      "cost_coverage": 1.0,
+      "avg_quality_score": 1.0,
+      "quality_pass_rate": 1.0,
+      "escalation_rate": 0.0,
+      "promotion_rate": 0.0,
+      "route_accuracy": 0.14285714285714285,
+      "reference_correct_rate": 1.0,
+      "reference_check_count": 5
+    },
+    "fixed_reasoning": {
+      "n": 3,
+      "success_count": 3,
+      "success_rate": 1.0,
+      "latency_mean_ms": 2971.2316666666666,
+      "latency_median_ms": 2144.686,
+      "latency_p95_ms": 5377.4419,
+      "total_tokens": 2482.0,
+      "avg_tokens": 827.3333333333334,
+      "avg_prompt_tokens": 229.0,
+      "avg_completion_tokens": 598.3333333333334,
+      "estimated_cost_usd_total": 0.00150116,
+      "estimated_cost_usd_avg": 0.0005003866666666667,
+      "cost_coverage": 1.0,
+      "avg_quality_score": 1.0,
+      "quality_pass_rate": 1.0,
+      "escalation_rate": 0.0,
+      "promotion_rate": 0.0,
+      "route_accuracy": 0.3333333333333333,
+      "reference_correct_rate": 1.0,
+      "reference_check_count": 1
+    },
+    "neuroute": {
+      "n": 3,
+      "success_count": 3,
+      "success_rate": 1.0,
+      "latency_mean_ms": 2665.2419999999997,
+      "latency_median_ms": 1994.349,
+      "latency_p95_ms": 3954.8531999999996,
+      "total_tokens": 1931.0,
+      "avg_tokens": 643.6666666666666,
+      "avg_prompt_tokens": 212.0,
+      "avg_completion_tokens": 431.6666666666667,
+      "estimated_cost_usd_total": 0.0032308,
+      "estimated_cost_usd_avg": 0.0010769333333333333,
+      "cost_coverage": 1.0,
+      "avg_quality_score": 1.0,
+      "quality_pass_rate": 1.0,
+      "escalation_rate": 0.0,
+      "promotion_rate": 0.0,
+      "route_accuracy": 1.0,
+      "reference_correct_rate": 1.0,
+      "reference_check_count": 1
+    }
+  },
+  "failure_details": {
+    "fixed_balanced": [
+      {
+        "query_id": "bq-07",
+        "error_category": "rate_limit_error"
+      }
+    ]
+  },
+  "baseline_comparisons": {
+    "fixed_quick": {
+      "fixed_balanced": {
+        "matched_query_count": 7,
+        "latency_mean_pct": 4.27,
+        "total_tokens_pct": 3.91,
+        "est_cost_pct": 999.8,
+        "avg_quality_pct": 18.64,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": -80.0
+      },
+      "fixed_reasoning": {
+        "matched_query_count": 3,
+        "latency_mean_pct": 49.27,
+        "total_tokens_pct": 40.7,
+        "est_cost_pct": 197.55,
+        "avg_quality_pct": 25.0,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 0.0
+      },
+      "neuroute": {
+        "matched_query_count": 3,
+        "latency_mean_pct": 33.9,
+        "total_tokens_pct": 9.47,
+        "est_cost_pct": 540.38,
+        "avg_quality_pct": 25.0,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 200.0
+      }
+    },
+    "fixed_balanced": {
+      "fixed_quick": {
+        "matched_query_count": 7,
+        "latency_mean_pct": -4.09,
+        "total_tokens_pct": -3.76,
+        "est_cost_pct": -90.91,
+        "avg_quality_pct": -15.71,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 400.0
+      },
+      "fixed_reasoning": {
+        "matched_query_count": 3,
+        "latency_mean_pct": 66.84,
+        "total_tokens_pct": 17.02,
+        "est_cost_pct": -77.86,
+        "avg_quality_pct": 0.0,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 0.0
+      },
+      "neuroute": {
+        "matched_query_count": 3,
+        "latency_mean_pct": 49.66,
+        "total_tokens_pct": -8.96,
+        "est_cost_pct": -52.36,
+        "avg_quality_pct": 0.0,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 200.0
+      }
+    },
+    "fixed_reasoning": {
+      "fixed_quick": {
+        "matched_query_count": 3,
+        "latency_mean_pct": -33.01,
+        "total_tokens_pct": -28.93,
+        "est_cost_pct": -66.39,
+        "avg_quality_pct": -20.0,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 0.0
+      },
+      "fixed_balanced": {
+        "matched_query_count": 3,
+        "latency_mean_pct": -40.06,
+        "total_tokens_pct": -14.54,
+        "est_cost_pct": 351.76,
+        "avg_quality_pct": 0.0,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 0.0
+      },
+      "neuroute": {
+        "matched_query_count": 3,
+        "latency_mean_pct": -10.3,
+        "total_tokens_pct": -22.2,
+        "est_cost_pct": 115.22,
+        "avg_quality_pct": 0.0,
+        "success_rate_pct": 0.0,
+        "route_accuracy_pct": 200.0
+      }
+    }
+  },
+  "disclaimers": {
+    "simulated": null,
+    "partial": "PARTIAL live results: not all strategies/queries completed. Comparisons are restricted to matched query IDs only.",
+    "quality": "Quality scores are heuristic structural estimates, NOT factual accuracy or semantic correctness.",
+    "reference": "Reference checks are objective string-containment checks, available only for queries with reference answers (5 factual queries). Other queries carry manual evaluation criteria only.",
+    "cost": "Cost figures are ESTIMATES from a provisional pricing snapshot (Groq models page, 2025-06). NOT actual billing.",
+    "causality": "Differences between strategies are observational; no causal claim of superiority is made without measured support."
+  }
+}

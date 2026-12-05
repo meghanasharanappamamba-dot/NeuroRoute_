@@ -1,0 +1,115 @@
+{
+  "description": "NeuroRoute comparative benchmark queries (Phase 11). 15 queries, 5 per complexity tier, covering factual, coding, mathematics, reasoning and explanation tasks. Reference answers are provided where an objective containment check is possible; otherwise evaluation_criteria describe manual review points.",
+  "queries": [
+    {
+      "id": "bq-01",
+      "query": "What does HTTP stand for?",
+      "expected_complexity": "LOW",
+      "task_type": "factual",
+      "reference_contains": ["HyperText Transfer Protocol"],
+      "evaluation_criteria": "Response must state the expansion."
+    },
+    {
+      "id": "bq-02",
+      "query": "How many bits are in a byte?",
+      "expected_complexity": "LOW",
+      "task_type": "factual",
+      "reference_contains": ["8"],
+      "evaluation_criteria": "Response must state eight bits."
+    },
+    {
+      "id": "bq-03",
+      "query": "What is the boiling point of water in Celsius at sea level?",
+      "expected_complexity": "LOW",
+      "task_type": "factual",
+      "reference_contains": ["100"],
+      "evaluation_criteria": "Response must state 100 degrees Celsius."
+    },
+    {
+      "id": "bq-04",
+      "query": "Which planet is closest to the Sun?",
+      "expected_complexity": "LOW",
+      "task_type": "factual",
+      "reference_contains": ["Mercury"],
+      "evaluation_criteria": "Response must name Mercury."
+    },
+    {
+      "id": "bq-05",
+      "query": "What does SQL stand for?",
+      "expected_complexity": "LOW",
+      "task_type": "factual",
+      "reference_contains": ["Structured Query Language"],
+      "evaluation_criteria": "Response must state the expansion."
+    },
+    {
+      "id": "bq-06",
+      "query": "Explain the difference between TCP and UDP, covering connection handling and reliability.",
+      "expected_complexity": "MEDIUM",
+      "task_type": "explanation",
+      "evaluation_criteria": "Response must mention connection-oriented vs connectionless behaviour and reliability/retransmission differences."
+    },
+    {
+      "id": "bq-07",
+      "query": "Write a Python function that checks whether a string is a palindrome, ignoring case and punctuation.",
+      "expected_complexity": "MEDIUM",
+      "task_type": "coding",
+      "evaluation_criteria": "Response must include runnable Python code that normalises case and strips punctuation before comparing."
+    },
+    {
+      "id": "bq-08",
+      "query": "Explain how a hash table works, including how collisions are handled.",
+      "expected_complexity": "MEDIUM",
+      "task_type": "explanation",
+      "evaluation_criteria": "Response must describe hashing to buckets and at least one collision strategy (chaining or open addressing)."
+    },
+    {
+      "id": "bq-09",
+      "query": "Explain the difference between processes and threads, including memory isolation.",
+      "expected_complexity": "MEDIUM",
+      "task_type": "explanation",
+      "evaluation_criteria": "Response must cover separate address spaces vs shared memory and the concurrency implications."
+    },
+    {
+      "id": "bq-10",
+      "query": "Write a SQL query that finds the second-highest salary from an employees table with a salary column.",
+      "expected_complexity": "MEDIUM",
+      "task_type": "coding",
+      "evaluation_criteria": "Response must include a valid SQL query returning the second-highest distinct salary."
+    },
+    {
+      "id": "bq-11",
+      "query": "Derive the time complexity of merge sort from its recurrence relation, showing the master-theorem case that applies.",
+      "expected_complexity": "HIGH",
+      "task_type": "mathematics",
+      "evaluation_criteria": "Response must state T(n)=2T(n/2)+O(n), apply the master theorem, and conclude O(n log n)."
+    },
+    {
+      "id": "bq-12",
+      "query": "Prove that the square root of 2 is irrational using proof by contradiction, and explain why the argument fails for perfect squares.",
+      "expected_complexity": "HIGH",
+      "task_type": "mathematics",
+      "evaluation_criteria": "Response must present the contradiction on a/b in lowest terms and note the even-parity contradiction; for perfect squares the parity argument breaks because the square of an odd number stays odd."
+    },
+    {
+      "id": "bq-13",
+      "query": "Implement a thread-safe LRU cache in Python with get and put methods, and explain its concurrency guarantees and their limits.",
+      "expected_complexity": "HIGH",
+      "task_type": "coding",
+      "evaluation_criteria": "Response must include a lock-protected OrderedDict implementation with O(1) get/put and discuss what the lock does and does not protect."
+    },
+    {
+      "id": "bq-14",
+      "query": "Analyze whether a globally distributed social commenting system should prefer eventual consistency over strong consistency, addressing at least two concrete trade-offs including conflict handling.",
+      "expected_complexity": "HIGH",
+      "task_type": "reasoning",
+      "evaluation_criteria": "Response must weigh latency/partition availability against read-your-writes, and name a conflict-resolution strategy."
+    },
+    {
+      "id": "bq-15",
+      "query": "Design a sliding-window rate limiter for an API gateway and analyze its space complexity per client key, including the expiry strategy.",
+      "expected_complexity": "HIGH",
+      "task_type": "reasoning",
+      "evaluation_criteria": "Response must describe the timestamp-queue approach, O(window size) space per key, and cleanup on access."
+    }
+  ]
+}

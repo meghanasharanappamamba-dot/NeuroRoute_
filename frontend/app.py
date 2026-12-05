@@ -326,6 +326,110 @@ def render_playground(client: NeuroRouteClient) -> None:
         st.info("Run an inference to see the routing pipeline and response here.")
 
 
+def render_benchmark_section(client: "NeuroRouteClient") -> None:
+    """
+    Phase 11 — Benchmark Comparison section.
+
+    Loads SAVED benchmark results from the backend (no provider calls).
+    Displays strategy comparisons for latency, tokens, cost, quality and
+    success rate, plus mode, sample size and limitations.
+    """
+    import requests as _req
+    try:
+        _resp = _req.get(f"{client.base_url}/analytics/benchmark", timeout=10)
+        if _resp.status_code != 200:
+            return
+        data = _resp.json()
+    except Exception:
+        return
+
+    st.subheader("🏁 Benchmark Comparison", anchor=False)
+
+    available = data.get("available", [])
+    if not available:
+        st.info(
+            "No saved benchmark results yet. Generate them with "
+            "`python scripts/run_benchmark.py` (offline, default — simulated) "
+            "or `--live` (real inference, explicit authorization required)."
+        )
+        return
+
+    mode_choice = st.radio(
+        "Mode", available, horizontal=True, label_visibility="collapsed",
+        key="bench_mode",
+    )
+    summary = data.get(mode_choice)
+    if not summary:
+        st.warning(f"No {mode_choice} summary available.")
+        return
+
+    is_simulated = mode_choice == "offline"
+    mode_badge_color = "#f59e0b" if is_simulated else "#22c55e"
+    st.markdown(
+        f'<span class="nr-badge" style="background:{mode_badge_color}22;'
+        f'color:{mode_badge_color};">{("SIMULATED — offline" if is_simulated else "LIVE")}</span>',
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        f"Sample size: {summary.get('total_records', '?')} records · "
+        f"Attempts: {summary.get('attempts_used', '?')} · "
+        f"15 queries × 4 strategies"
+    )
+
+    summaries = summary.get("strategy_summaries", {})
+    if not summaries:
+        st.info("No strategy summaries in the saved results.")
+        return
+
+    import pandas as pd
+    rows = []
+    for strat, s in summaries.items():
+        rows.append({
+            "strategy":    strat,
+            "latency (ms, mean)": round(s["latency_mean_ms"], 1) if s.get("latency_mean_ms") is not None else None,
+            "latency P95": round(s["latency_p95_ms"], 1) if s.get("latency_p95_ms") is not None else None,
+            "total tokens": s.get("total_tokens"),
+            "est. cost ($)": round(s["estimated_cost_usd_total"], 5) if s.get("estimated_cost_usd_total") is not None else None,
+            "avg quality":  round(s["avg_quality_score"], 2) if s.get("avg_quality_score") is not None else None,
+            "pass %":       round(s["quality_pass_rate"] * 100, 0) if s.get("quality_pass_rate") is not None else None,
+            "success %":    round(s["success_rate"] * 100, 0) if s.get("success_rate") is not None else None,
+            "route acc %":  round(s["route_accuracy"] * 100, 0) if s.get("route_accuracy") is not None else None,
+        })
+    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+
+    # NeuroRoute vs fixed_reasoning comparison (the interesting one)
+    comps = (summary.get("baseline_comparisons", {}).get("fixed_reasoning", {})
+             or {}).get("neuroute")
+    if comps:
+        c1, c2, c3, c4 = st.columns(4)
+        def _delta(v):
+            return f"{v:+.1f}%" if v is not None else "N/A"
+        with c1:
+            st.markdown(metric_card("Latency vs REASONING", _delta(comps.get("latency_mean_pct")),
+                                    "lower is better"), unsafe_allow_html=True)
+        with c2:
+            st.markdown(metric_card("Tokens vs REASONING", _delta(comps.get("total_tokens_pct")),
+                                    "lower is better"), unsafe_allow_html=True)
+        with c3:
+            st.markdown(metric_card("Quality vs REASONING", _delta(comps.get("avg_quality_pct")),
+                                    "equal is ideal"), unsafe_allow_html=True)
+        with c4:
+            st.markdown(metric_card("Success vs REASONING", _delta(comps.get("success_rate_pct")),
+                                    ""), unsafe_allow_html=True)
+
+    st.caption(
+        "⚠️ Limitations: " + (
+            "OFFLINE results are **simulated** (deterministic fake provider) — "
+            "latency, tokens, costs and quality are not live measurements. "
+            if is_simulated else
+            "LIVE results use real inference; costs are **estimates**, not billing. "
+        ) +
+        "Quality scores are heuristic structural estimates, not factual accuracy. "
+        "Adaptive routing starts cold (empty benchmark DB) in every run. "
+        "No causal superiority claim is made without measured support."
+    )
+
+
 def render_adaptive_panel(result: dict) -> None:
     """
     Phase 10 adaptive routing detail panel.
@@ -1016,6 +1120,9 @@ def render_analytics(client: "NeuroRouteClient") -> None:
 
         # --- Adaptive Intelligence section (Phase 10) ---
         render_adaptive_analytics_section(client)
+
+        # --- Benchmark Comparison section (Phase 11) ---
+        render_benchmark_section(client)
 
     else:
         st.info("Could not load analytics from the backend. Is the server running?")

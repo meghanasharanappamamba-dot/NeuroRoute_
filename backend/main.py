@@ -11,6 +11,7 @@ Phase 8: quality verification and escalation
 Phase 9: SQLite persistence, cost estimation, analytics endpoints
 """
 
+import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
@@ -405,6 +406,41 @@ def analytics_models(
         }
     except RepositoryError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+# ---------------------------------------------------------------------------
+# Phase 11 — benchmark results endpoint
+# ---------------------------------------------------------------------------
+
+
+@app.get("/analytics/benchmark", summary="Saved benchmark results")
+def analytics_benchmark() -> dict:
+    """
+    Return the latest saved benchmark summaries (offline and live).
+
+    Reads pre-computed files from the benchmarks/ directory —
+    NO provider calls are made by this endpoint.
+    """
+    from pathlib import Path as _P
+    bench_dir = _P(__file__).resolve().parent.parent / "benchmarks"
+    payload: dict = {"offline": None, "live": None, "available": []}
+
+    for mode in ("offline", "live"):
+        summary = bench_dir / f"summary_{mode}.json"
+        if summary.exists():
+            try:
+                with open(summary, encoding="utf-8") as f:
+                    payload[mode] = json.load(f)
+                payload["available"].append(mode)
+            except (ValueError, OSError):
+                continue   # unreadable file — skip, do not fail the endpoint
+
+    if not payload["available"]:
+        payload["note"] = (
+            "No saved benchmark results. Run scripts/run_benchmark.py "
+            "(offline, default) to generate them."
+        )
+    return payload
 
 
 @app.get("/analytics/adaptive", summary="Adaptive routing statistics")

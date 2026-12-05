@@ -597,27 +597,31 @@ class InferenceRepository:
         """
         Historical per-route statistics for adaptive routing decisions.
 
-        Groups LIVE (non-mock), non-error initial attempts by route,
-        optionally restricted to a task type and complexity tier, within
-        the last ``window_days`` days.
+        Groups LIVE (non-mock), non-error INITIAL attempts (attempt_number = 1)
+        by route, optionally restricted to a task type and complexity tier,
+        within the last ``window_days`` days (UTC timestamp filter).
 
-        Attempt-level attribution: each attempt's own quality score and
-        latency are used for model-specific statistics.  Final-response
-        user feedback is joined via the request, not attributed to
-        individual intermediate attempts.
+        Attempt-level attribution: only initial attempts (attempt_number = 1)
+        contribute to quality and latency statistics, so that a route's stats
+        reflect what happens when a request STARTS on that route.  Escalation
+        attempts (attempt_number > 1) are a different query population — a
+        request that already failed quality on a lower tier — and are excluded
+        from the promotion comparison.  Final-response user feedback is joined
+        via the request's final_route.
 
         Returns
         -------
         dict mapping route name → {
             sample_count, quality_pass_rate, avg_quality_score,
             avg_latency_ms, escalation_rate, helpful_rate,
-            feedback_count, avg_cost_usd, priced_count
+            feedback_count, avg_cost_usd, priced_count,
+            escalation_attempt_count (informational, excluded from quality stats)
         }
         Routes with zero qualifying observations are omitted.
         """
         try:
             conn = _get_conn(self._db_path)
-            filters  = ["r.is_mock = 0"]
+            filters  = ["r.is_mock = 0", "a.attempt_number = 1"]
             params: list = []
 
             if task_type:
@@ -639,9 +643,6 @@ class InferenceRepository:
                                                      AS quality_pass_rate,
                     AVG(a.quality_score)             AS avg_quality_score,
                     AVG(a.latency_ms)                AS avg_latency_ms,
-                    SUM(CASE WHEN a.attempt_number = 1 THEN 1 ELSE 0 END) * 1.0
-                        / MAX(SUM(CASE WHEN a.attempt_number = 1 THEN 1 ELSE 0 END), 1)
-                                                     AS attempt1_share,
                     AVG(a.estimated_cost_usd)        AS avg_cost_usd,
                     SUM(CASE WHEN a.estimated_cost_usd IS NOT NULL THEN 1 ELSE 0 END)
                                                      AS priced_count
@@ -649,9 +650,10 @@ class InferenceRepository:
                 JOIN requests r ON r.request_id = a.request_id
                 WHERE {where}
                   AND a.error_category IS NULL
+                  AND r.created_at >= datetime('now', ?)
                 GROUP BY a.route
                 """,
-                params,
+                [*params, f"-{window_days} days"],
             ).fetchall()
 
             result: dict[str, dict] = {}
@@ -665,8 +667,38 @@ class InferenceRepository:
                     "priced_count":        row["priced_count"],
                 }
 
+            # Informational: escalation-attempt counts per route (attempt_number > 1),
+            # kept separate so callers can see the split but the promotion
+            # comparison uses initial attempts only.
+            esc_rows = conn.execute(
+                f"""
+                SELECT a.route AS route, COUNT(*) AS esc_count
+                FROM attempts a
+                JOIN requests r ON r.request_id = a.request_id
+                WHERE r.is_mock = 0
+                  AND a.attempt_number > 1
+                  AND a.error_category IS NULL
+                  AND r.created_at >= datetime('now', ?)
+                GROUP BY a.route
+                """,
+                (f"-{window_days} days",),
+            ).fetchall()
+            for row in esc_rows:
+                if row["route"] in result:
+                    result[row["route"]]["escalation_attempt_count"] = row["esc_count"]
+
             # Enrich with request-level escalation rate and feedback per route
             # (feedback applies to the FINAL route only).
+            fb_where_parts = ["r.is_mock = 0", "r.created_at >= datetime('now', ?)"]
+            fb_params: list = [f"-{window_days} days"]
+            if task_type:
+                fb_where_parts.append("r.task_type = ?")
+                fb_params.append(task_type)
+            if complexity:
+                fb_where_parts.append("r.complexity = ?")
+                fb_params.append(complexity)
+            fb_where = " AND ".join(fb_where_parts)
+
             fb_rows = conn.execute(
                 f"""
                 SELECT
@@ -679,10 +711,10 @@ class InferenceRepository:
                     COUNT(f.id)                     AS feedback_count
                 FROM requests r
                 LEFT JOIN feedback f ON f.request_id = r.request_id
-                WHERE {where}
+                WHERE {fb_where}
                 GROUP BY r.final_route
                 """,
-                params,
+                fb_params,
             ).fetchall()
             for row in fb_rows:
                 entry = result.setdefault(row["route"], {

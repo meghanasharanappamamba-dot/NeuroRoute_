@@ -103,30 +103,33 @@ def _seed_observation(
     latency_ms: float = 50.0,
     cost_usd: float | None = None,
     error_category: str | None = None,
+    age_days: int = 0,          # 0 = now; >0 = that many days in the past
+    attempt_number: int = 1,
 ) -> str:
     """Insert one request + one attempt row directly via SQL."""
     rid = new_request_id()
+    ts = f"datetime('now', '-{age_days} days')" if age_days else "datetime('now')"
     conn = sqlite3.connect(repo.db_path)
     conn.execute(
-        """
+        f"""
         INSERT INTO requests (request_id, created_at, task_type, complexity,
             initial_route, final_route, provider, model_id, is_mock,
             provider_latency_ms, total_latency_ms, quality_score, quality_status,
             escalation_count, estimated_cost_usd)
-        VALUES (?, datetime('now'), ?, ?, ?, ?, 'groq', 'm', ?,
+        VALUES (?, {ts}, ?, ?, ?, ?, 'groq', 'm', ?,
                 ?, ?, ?, ?, 0, ?)
         """,
         (rid, task_type, complexity, route, route, 1 if is_mock else 0,
          latency_ms, latency_ms, quality_score, quality_status, cost_usd),
     )
     conn.execute(
-        """
+        f"""
         INSERT INTO attempts (request_id, attempt_number, route, model_id,
             quality_score, quality_status, latency_ms, estimated_cost_usd,
             error_category, prompt_tokens, completion_tokens, total_tokens)
-        VALUES (?, 1, ?, 'm', ?, ?, ?, ?, ?, 100, 50, 150)
+        VALUES (?, ?, ?, 'm', ?, ?, ?, ?, ?, 100, 50, 150)
         """,
-        (rid, route, quality_score, quality_status, latency_ms,
+        (rid, attempt_number, route, quality_score, quality_status, latency_ms,
          cost_usd, error_category),
     )
     conn.commit()
@@ -499,8 +502,10 @@ class TestAttemptAttribution:
     def test_escalated_attempts_attributed_to_their_route(self, tmp_path):
         """
         A request that started on quick (fail) and escalated to balanced
-        (pass) contributes one fail-attempt to quick and one pass-attempt
-        to balanced — NOT a pass to quick.
+        (pass) contributes ONE fail-attempt to quick's INITIAL statistics.
+        The balanced attempt (attempt_number=2) is an ESCALATION attempt —
+        a different query population — and is EXCLUDED from quality stats
+        for the promotion comparison (reported separately).
         """
         repo = _tmp_repo(str(tmp_path))
         rid = new_request_id()
@@ -517,7 +522,7 @@ class TestAttemptAttribution:
             """,
             (rid,),
         )
-        # Attempt 1 on quick: FAILED quality
+        # Attempt 1 on quick: FAILED quality (INITIAL attempt)
         conn.execute(
             """
             INSERT INTO attempts (request_id, attempt_number, route, model_id,
@@ -527,7 +532,7 @@ class TestAttemptAttribution:
             """,
             (rid,),
         )
-        # Attempt 2 on balanced: PASSED quality
+        # Attempt 2 on balanced: PASSED quality (ESCALATION attempt)
         conn.execute(
             """
             INSERT INTO attempts (request_id, attempt_number, route, model_id,
@@ -541,12 +546,14 @@ class TestAttemptAttribution:
         conn.close()
 
         stats = repo.get_route_stats(task_type="factual", complexity="LOW")
-        quick_pass = stats["quick"]["quality_pass_rate"]
-        balanced_pass = stats["balanced"]["quality_pass_rate"]
-        # quick's single attempt was a FAIL → pass rate 0, not 1
-        assert quick_pass == 0.0
-        # balanced's single attempt was a PASS → pass rate 1
-        assert balanced_pass == 1.0
+        # quick's single INITIAL attempt was a FAIL → pass rate 0, not 1
+        assert stats["quick"]["sample_count"] == 1
+        assert stats["quick"]["quality_pass_rate"] == 0.0
+        # The FINAL response passing does NOT credit quick (no attribution
+        # of final quality to failed initial attempts).
+        # balanced has NO initial attempts → excluded from quality stats
+        # (its escalation attempt is a separate population).
+        assert "balanced" not in stats or stats["balanced"].get("sample_count", 0) == 0
 
     def test_feedback_attributed_to_final_route_only(self, tmp_path):
         """Feedback on an escalated request counts toward the FINAL route."""
@@ -984,3 +991,176 @@ class TestOfflineDemonstration:
         assert "tmp" in repo.db_path.lower() or str(tmp_path) in repo.db_path
         # It is NOT the production database
         assert repo.db_path != "neuroroute.db"
+
+
+# ===========================================================================
+# PART A (Phase 11) — window filtering and separation verification
+# ===========================================================================
+
+
+class TestHistoricalWindowFilter:
+
+    def test_old_records_excluded_by_window(self, tmp_path):
+        """Records older than the window must not count toward statistics."""
+        repo = _tmp_repo(str(tmp_path))
+        # 12 recent (today) quick observations — poor quality
+        for _ in range(3): _seed_observation(repo, "quick", 0.90, "pass", age_days=0)
+        for _ in range(9): _seed_observation(repo, "quick", 0.20, "fail", age_days=0)
+        # 12 OLD (40 days) balanced observations — excellent quality
+        for _ in range(12): _seed_observation(repo, "balanced", 0.90, "pass", age_days=40)
+
+        # Window of 30 days: the old balanced data is invisible.
+        r = _router(repo, window_days=30).adjust(
+            _baseline_decision(Route.QUICK), _analysis()
+        )
+        # Old balanced stats excluded → insufficient evidence for candidate
+        assert r.applied is False
+        assert "Insufficient evidence" in r.reason
+
+    def test_recent_records_within_window_counted(self, tmp_path):
+        """Records inside the window DO count."""
+        repo = _tmp_repo(str(tmp_path))
+        for _ in range(3): _seed_observation(repo, "quick", 0.90, "pass", age_days=5)
+        for _ in range(7): _seed_observation(repo, "quick", 0.20, "fail", age_days=5)
+        for _ in range(9): _seed_observation(repo, "balanced", 0.90, "pass", age_days=10)
+        for _ in range(1): _seed_observation(repo, "balanced", 0.20, "fail", age_days=10)
+
+        r = _router(repo, window_days=30).adjust(
+            _baseline_decision(Route.QUICK), _analysis()
+        )
+        assert r.applied is True
+
+    def test_narrow_window_excludes_recent_but_older_data(self, tmp_path):
+        """A 7-day window excludes 10-day-old observations."""
+        repo = _tmp_repo(str(tmp_path))
+        for _ in range(3): _seed_observation(repo, "quick", 0.90, "pass", age_days=0)
+        for _ in range(7): _seed_observation(repo, "quick", 0.20, "fail", age_days=0)
+        # Candidate data is 10 days old — outside a 7-day window
+        for _ in range(9): _seed_observation(repo, "balanced", 0.90, "pass", age_days=10)
+        for _ in range(1): _seed_observation(repo, "balanced", 0.20, "fail", age_days=10)
+
+        r = _router(repo, window_days=7).adjust(
+            _baseline_decision(Route.QUICK), _analysis()
+        )
+        assert r.applied is False
+        assert "Insufficient evidence" in r.reason
+
+
+class TestInitialVsEscalationSeparation:
+
+    def test_escalation_attempts_do_not_inflate_candidate_stats(self, tmp_path):
+        """
+        A candidate route must not look good purely because ESCALATION
+        attempts (already-failed queries retried one tier up) passed on it.
+        Here balanced has 10 PASSING observations — all escalation attempts
+        (attempt_number=2) from queries that FAILED on quick.  The promotion
+        comparison must see ZERO initial balanced observations → no promotion.
+        """
+        repo = _tmp_repo(str(tmp_path))
+        # quick initial attempts: 30% pass (poor)
+        for _ in range(3): _seed_observation(repo, "quick", 0.90, "pass")
+        for _ in range(7): _seed_observation(repo, "quick", 0.20, "fail")
+        # balanced "observations": all ESCALATION attempts of failed quick requests
+        for i in range(10):
+            rid = new_request_id()
+            conn = sqlite3.connect(repo.db_path)
+            conn.execute(
+                "INSERT INTO requests (request_id, created_at, task_type, complexity, "
+                "initial_route, final_route, is_mock, quality_score, quality_status, escalation_count) "
+                "VALUES (?, datetime('now'), 'factual', 'LOW', 'quick', 'balanced', 0, 0.90, 'pass', 1)",
+                (rid,))
+            conn.execute(
+                "INSERT INTO attempts (request_id, attempt_number, route, quality_score, "
+                "quality_status, latency_ms) VALUES (?, 2, 'balanced', 0.90, 'pass', 60.0)",
+                (rid,))
+            conn.commit()
+            conn.close()
+
+        r = _router(repo).adjust(
+            _baseline_decision(Route.QUICK), _analysis()
+        )
+        # Escalation attempts must NOT count as candidate evidence
+        assert r.applied is False
+        assert "Insufficient evidence" in r.reason
+
+    def test_initial_attempts_are_the_promotion_evidence(self, tmp_path):
+        """Only INITIAL balanced observations (attempt 1) justify promotion."""
+        repo = _tmp_repo(str(tmp_path))
+        for _ in range(3): _seed_observation(repo, "quick", 0.90, "pass")
+        for _ in range(7): _seed_observation(repo, "quick", 0.20, "fail")
+        # balanced INITIAL observations (requests that STARTED on balanced)
+        for i in range(9):
+            rid = new_request_id()
+            conn = sqlite3.connect(repo.db_path)
+            conn.execute(
+                "INSERT INTO requests (request_id, created_at, task_type, complexity, "
+                "initial_route, final_route, is_mock, quality_score, quality_status, escalation_count) "
+                "VALUES (?, datetime('now'), 'factual', 'LOW', 'balanced', 'balanced', 0, 0.90, 'pass', 0)",
+                (rid,))
+            conn.execute(
+                "INSERT INTO attempts (request_id, attempt_number, route, quality_score, "
+                "quality_status, latency_ms) VALUES (?, 1, 'balanced', 0.90, 'pass', 60.0)",
+                (rid,))
+            conn.commit()
+            conn.close()
+        for i in range(1):
+            rid = new_request_id()
+            conn = sqlite3.connect(repo.db_path)
+            conn.execute(
+                "INSERT INTO requests (request_id, created_at, task_type, complexity, "
+                "initial_route, final_route, is_mock, quality_score, quality_status, escalation_count) "
+                "VALUES (?, datetime('now'), 'factual', 'LOW', 'balanced', 'balanced', 0, 0.20, 'fail', 0)",
+                (rid,))
+            conn.execute(
+                "INSERT INTO attempts (request_id, attempt_number, route, quality_score, "
+                "quality_status, latency_ms) VALUES (?, 1, 'balanced', 0.20, 'fail', 60.0)",
+                (rid,))
+            conn.commit()
+            conn.close()
+
+        r = _router(repo).adjust(
+            _baseline_decision(Route.QUICK), _analysis()
+        )
+        assert r.applied is True
+
+
+class TestLiveLearningIsolation:
+    """
+    PART A item 2: confirm mock records, error attempts and the offline
+    demonstration's simulated records can never influence live learning.
+    """
+
+    def test_simulated_demo_records_cannot_reach_live_stats(self, tmp_path):
+        """The offline demonstration uses is_mock=1 or temp DBs — never live."""
+        # Simulated records marked is_mock=1 are excluded (covered in
+        # TestMockIsolation).  The demonstration itself uses an isolated
+        # temp database destroyed at test end — verified by design and
+        # by TestOfflineDemonstration.test_seeded_data_is_simulated_and_isolated.
+        # This test double-checks the combined guarantee:
+        repo = _tmp_repo(str(tmp_path))
+        for _ in range(20): _seed_observation(repo, "quick", 0.90, "pass", is_mock=True)
+        for _ in range(20): _seed_observation(repo, "balanced", 0.90, "pass", is_mock=True)
+        for _ in range(12): _seed_observation(repo, "quick", 0.20, "fail", is_mock=False)
+        stats = repo.get_route_stats(task_type="factual", complexity="LOW")
+        # Only the 12 live quick records counted
+        assert stats["quick"]["sample_count"] == 12
+        assert "balanced" not in stats  # all balanced were mock
+
+    def test_safety_refusal_no_escalation_confirmed(self):
+        """PART A item 3: safety refusals never trigger escalation.
+
+        The authoritative tests live in TestRefusalPreventsEscalation
+        (test_quality_verifier.py): five refusal texts, provider called
+        exactly once, response preserved.  This placeholder test anchors
+        the requirement in the Phase 11 verification suite.
+        """
+        from backend.router.quality_verifier import is_refusal_response
+        from backend.inference import _NO_ESCALATE_PATTERNS, _is_non_escalatable_error
+        from backend.providers.base import ProviderError
+        # Refusal text in a normal response body
+        assert is_refusal_response("I'm sorry, I cannot help with that.")
+        # Provider-level safety errors are non-escalatable
+        assert _is_non_escalatable_error(ProviderError("safety policy violation"))
+        assert _is_non_escalatable_error(ProviderError("content_policy refusal"))
+        assert _is_non_escalatable_error(ProviderError("rate limit reached"))
+        assert _is_non_escalatable_error(ProviderError("authentication failed"))
